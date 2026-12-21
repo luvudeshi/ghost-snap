@@ -1,10 +1,12 @@
 import { create } from 'zustand'
 import type { PlayData, XY } from '../data/types'
 import type { CameraMode } from '../lib/cameraMath'
+import type { WhatIfMetrics } from '../lib/whatifDelta'
 
 export type Quality = 'high' | 'medium' | 'low'
 
 const QUALITY_KEY = 'ghostsnap.quality'
+const MANUAL_KEY = 'ghostsnap.quality.manual'
 const readQuality = (): Quality => {
   try {
     const q = localStorage.getItem(QUALITY_KEY)
@@ -15,23 +17,35 @@ const readQuality = (): Quality => {
   return 'high'
 }
 
+const readManual = (): boolean => {
+  try {
+    return localStorage.getItem(MANUAL_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
 interface SettingsState {
   quality: Quality
+  /** True once the user has picked a quality themselves (disables the automatic downgrade). */
+  manualQuality: boolean
   showFps: boolean
-  setQuality: (q: Quality) => void
+  setQuality: (q: Quality, source?: 'user' | 'auto') => void
   toggleFps: () => void
 }
 
 export const useSettings = create<SettingsState>()((set) => ({
   quality: typeof window === 'undefined' ? 'high' : readQuality(),
+  manualQuality: typeof window === 'undefined' ? false : readManual(),
   showFps: true,
-  setQuality: (quality) => {
+  setQuality: (quality, source = 'user') => {
     try {
       localStorage.setItem(QUALITY_KEY, quality)
+      if (source === 'user') localStorage.setItem(MANUAL_KEY, '1')
     } catch {
       /* ignore */
     }
-    set({ quality })
+    set(source === 'user' ? { quality, manualQuality: true } : { quality })
   },
   toggleFps: () => set((s) => ({ showFps: !s.showFps })),
 }))
@@ -159,6 +173,8 @@ export interface WhatIfPrediction {
   stats?: Record<string, string>
   /** Free-text note shown under the stats (e.g. OOD warning). */
   note?: string
+  /** Optional structured headline deltas vs the unedited play (else parsed from `stats`). */
+  metrics?: WhatIfMetrics
 }
 
 export type PredictionStatus = 'idle' | 'running' | 'ready' | 'error'

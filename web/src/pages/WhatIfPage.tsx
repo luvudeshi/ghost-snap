@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { loadIndex, loadPlay } from '../data/loadPlay'
 import type { PlayData } from '../data/types'
 import { SceneCanvas } from '../scene/SceneCanvas'
-import { type GizmoMode, WhatIfLab } from '../scene/whatif/WhatIfLab'
+import { type GhostView, type GizmoMode, WhatIfLab, throwState } from '../scene/whatif/WhatIfLab'
 import { type WhatIfEditEvent, usePlayback, useWhatIf } from '../state/store'
 import { FpsChip } from '../ui/FpsChip'
 import { runWhatIf } from '../model/runWhatIf'
 import { QualityToggle } from '../ui/QualityToggle'
+import { suggestCloser } from '../lib/story'
+import { type Delta, deltasFromStats } from '../lib/whatifDelta'
 
 const noCinematic = () => false
 
@@ -31,6 +33,7 @@ export default function WhatIfPage() {
   const statusMessage = useWhatIf((s) => s.statusMessage)
   const prediction = useWhatIf((s) => s.prediction)
   const edits = useWhatIf((s) => s.edits)
+  const [view, setView] = useState<GhostView>('edited')
 
   useEffect(() => {
     useWhatIf.getState().reset()
@@ -53,10 +56,44 @@ export default function WhatIfPage() {
 
   const selected = play?.players.find((p) => p.nfl_id === selectedId)
   const nEdits = Object.keys(edits).length
+  const modelled = play?.players.filter((p) => p.side === 'D' && p.predicted).length ?? 0
+  const suggestion = useMemo(() => (play ? suggestCloser(play, 2) : null), [play])
+  const suggestedName = play?.players.find((p) => p.nfl_id === suggestion?.nfl_id)
+  const metrics = prediction?.metrics ?? deltasFromStats(prediction?.stats)
+  // A new prediction shows the edited ghosts.
+  useEffect(() => {
+    if (prediction) setView('edited')
+  }, [prediction])
+
+  /** The counterfactual test, made interactive: nearest modelled defender, 2 yd toward the catch point. */
+  const tryThis = () => {
+    if (!play || !suggestion) return
+    const base = throwState(play, suggestion.nfl_id)
+    if (!base) return
+    const st = useWhatIf.getState()
+    st.reset()
+    const edit = { nfl_id: suggestion.nfl_id, x: suggestion.to[0], y: suggestion.to[1], o: base.o, x0: base.x, y0: base.y, o0: base.o }
+    st.applyEdit(edit)
+    st.select(suggestion.nfl_id)
+    const { game_id, play_id, throw_frame } = play.meta
+    const ev: WhatIfEditEvent = {
+      playKey: `${game_id}_${play_id}`,
+      game_id,
+      play_id,
+      frame: throw_frame,
+      nfl_id: suggestion.nfl_id,
+      kind: 'move',
+      from: { x: base.x, y: base.y, o: base.o },
+      to: { x: edit.x, y: edit.y, o: edit.o },
+      edits: Object.values(useWhatIf.getState().edits),
+    }
+    st.pushLog(ev)
+    handleEdit(ev, play)
+  }
 
   return (
     <div className="page">
-      <SceneCanvas getCinematic={noCinematic}>{play && <WhatIfLab play={play} mode={mode} onEdit={(e) => handleEdit(e, play)} />}</SceneCanvas>
+      <SceneCanvas getCinematic={noCinematic}>{play && <WhatIfLab play={play} mode={mode} view={view} onEdit={(e) => handleEdit(e, play)} />}</SceneCanvas>
       {!play && <div className="status-center">{error ? `Could not load plays: ${error}` : 'Loading…'}</div>}
       {play && (
         <div className="overlay">
@@ -66,6 +103,33 @@ export default function WhatIfPage() {
             <p>
               Click a defender (white kit), then drag the gizmo on the turf. <span className="kbd">W</span> move · <span className="kbd">E</span> rotate · <span className="kbd">Esc</span> deselect.
             </p>
+            <p className="modelled-note">
+              <i className="ring-swatch" /> {modelled} defender{modelled === 1 ? ' is' : 's are'} <b>modelled</b>: the model predicts their paths while the ball is in the air. The
+              others (usually pass rushers) are context only, so moving them changes the inputs but not their own paths.
+            </p>
+            {suggestion && (
+              <button className="btn primary try-btn" onClick={tryThis} disabled={status === 'running'}>
+                Try this: move {suggestedName ? `${suggestedName.position} ${suggestedName.name}` : 'the nearest defender'} {suggestion.dist.toFixed(0)} yd toward the catch
+              </button>
+            )}
+            {prediction && (metrics.pComplete || metrics.epa) && (
+              <div className="delta-block">
+                {metrics.pComplete && <DeltaStat label="P(complete)" d={metrics.pComplete} pct />}
+                {metrics.epa && <DeltaStat label="Expected EPA" d={metrics.epa} />}
+                <small>Change vs the unedited play. Green helps the defense.</small>
+              </div>
+            )}
+            {prediction && (
+              <div className="seg" role="radiogroup" aria-label="Ghosts shown">
+                <button role="radio" aria-checked={view === 'edited'} className={view === 'edited' ? 'on' : ''} onClick={() => setView('edited')}>
+                  Edited ghosts
+                </button>
+                <button role="radio" aria-checked={view === 'base'} className={view === 'base' ? 'on' : ''} onClick={() => setView('base')}>
+                  Base
+                </button>
+              </div>
+            )}
+            {prediction && view === 'edited' && <p className="fine-note">Dashed cyan lines are the unedited ghost paths.</p>}
             <div className="seg">
               <button className={mode === 'translate' ? 'on' : ''} onClick={() => setMode('translate')}>
                 Move
@@ -122,6 +186,24 @@ export default function WhatIfPage() {
           </div>
         </div>
       )}
+    </div>
+  )
+}
+
+/** Big signed delta; colour is from the defense's point of view (lower completion / EPA = good). */
+function DeltaStat({ label, d, pct }: { label: string; d: Delta; pct?: boolean }) {
+  const v = pct ? d.delta * 100 : d.delta
+  const tone = Math.abs(v) < (pct ? 0.05 : 0.005) ? 'flat' : v < 0 ? 'good' : 'bad'
+  const sign = v > 0 ? '+' : v < 0 ? '−' : '±'
+  return (
+    <div className={`delta ${tone}`}>
+      <span className="eyebrow">Δ {label}</span>
+      <b>
+        {sign}
+        {Math.abs(v).toFixed(pct ? 1 : 2)}
+        {pct ? ' pts' : ''}
+      </b>
+      <small>now {pct ? `${(d.value * 100).toFixed(1)}%` : `${d.value >= 0 ? '+' : ''}${d.value.toFixed(2)}`}</small>
     </div>
   )
 }

@@ -89,6 +89,14 @@ export async function runWhatIf(e: WhatIfEditEvent, play: PlayData): Promise<voi
     useWhatIf.getState().setPrediction({
       ...tracks(play, r, start),
       stats,
+      metrics: {
+        pComplete: { value: r.outcome.pComplete, delta: r.outcome.pComplete - base.outcome.pComplete },
+        pInt: { value: r.outcome.pInt, delta: r.outcome.pInt - base.outcome.pInt },
+        yards: { value: r.outcome.yards, delta: r.outcome.yards - base.outcome.yards },
+        ...(epa0 !== null && epa1 !== null && Number.isFinite(epa0) && Number.isFinite(epa1)
+          ? { epa: { value: epa1, delta: epa1 - epa0 } }
+          : {}),
+      },
       note: far
         ? 'Large edit (> 6 yd): outside most of the training data, so read these numbers as rough.'
         : contextOnly

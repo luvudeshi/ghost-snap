@@ -1,4 +1,4 @@
-import { OrbitControls, TransformControls } from '@react-three/drei'
+import { Line, OrbitControls, TransformControls } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
@@ -10,6 +10,8 @@ import { type DefenderEdit, type WhatIfEditEvent, useWhatIf } from '../../state/
 import { PlayScene } from '../PlayScene'
 
 export type GizmoMode = 'translate' | 'rotate'
+/** Which ghosts to show once a prediction exists. */
+export type GhostView = 'edited' | 'base'
 
 /** Unedited state of a player at the throw. */
 export function throwState(play: PlayData, id: number) {
@@ -23,7 +25,7 @@ export function throwState(play: PlayData, id: number) {
  * holograms re-run from the throw using `useWhatIf.prediction` when present
  * (otherwise the original model ghosts, hidden once anything is edited).
  */
-export function WhatIfLab({ play, mode, onEdit }: { play: PlayData; mode: GizmoMode; onEdit?: (e: WhatIfEditEvent) => void }) {
+export function WhatIfLab({ play, mode, onEdit, view = 'edited' }: { play: PlayData; mode: GizmoMode; onEdit?: (e: WhatIfEditEvent) => void; view?: GhostView }) {
   const selectedId = useWhatIf((s) => s.selectedId)
   const edits = useWhatIf((s) => s.edits)
   const prediction = useWhatIf((s) => s.prediction)
@@ -34,12 +36,14 @@ export function WhatIfLab({ play, mode, onEdit }: { play: PlayData; mode: GizmoM
   const simT = useRef(play.meta.throw_frame)
   const hold = useRef(0)
 
+  const showBase = view === 'base' || !prediction
   const scenePlay = useMemo<PlayData>(
-    () => (prediction ? { ...play, ...normalizeGhostPaths(play, { ghosts: prediction.ghosts, samples: prediction.samples, ghost_sigma: prediction.ghost_sigma }) } : play),
-    [play, prediction],
+    () => (!showBase && prediction ? { ...play, ...normalizeGhostPaths(play, { ghosts: prediction.ghosts, samples: prediction.samples, ghost_sigma: prediction.ghost_sigma }) } : play),
+    [play, prediction, showBase],
   )
   const edited = Object.keys(edits).length > 0
-  const showGhosts = !edited || !!prediction
+  // Base view always has ghosts (from the play file); edited view waits for the re-simulation.
+  const showGhosts = view === 'base' || !edited || !!prediction
 
   // Put the gizmo proxy on the selected defender.
   useEffect(() => {
@@ -144,12 +148,13 @@ export function WhatIfLab({ play, mode, onEdit }: { play: PlayData; mode: GizmoM
       />
       <InitialCamera target={target} />
       <PlayScene
-        key={prediction ? 'pred' : 'base'}
+        key={!showBase ? 'pred' : 'base'}
         play={scenePlay}
         getT={() => simT.current}
         getRealT={() => play.meta.throw_frame}
         getLayers={() => ({ ghosts: showGhosts, ribbons: showGhosts, realRibbons: false, cloud: showGhosts })}
         getOverride={(id) => {
+          if (view === 'base') return undefined
           const e = useWhatIf.getState().edits[id]
           return e ? { x: e.x, y: e.y, o: e.o } : undefined
         }}
@@ -161,6 +166,9 @@ export function WhatIfLab({ play, mode, onEdit }: { play: PlayData; mode: GizmoM
       {Object.values(edits).map((e) => (
         <EditTrace key={e.nfl_id} edit={e} />
       ))}
+      {/* Unedited ghost paths, dimmed, so the change is visible against the base. */}
+      {!showBase && <BasePaths play={play} />}
+      <ModelledMarkers play={play} labels={selectedId === null && !edited} />
       <primitive object={proxy} />
       {selectedId !== null && proxyReady && (
         <TransformControls
@@ -178,6 +186,94 @@ export function WhatIfLab({ play, mode, onEdit }: { play: PlayData; mode: GizmoM
         />
       )}
     </>
+  )
+}
+
+/** Dim dashed paths of the unedited ghosts (index 0 = throw frame). */
+function BasePaths({ play }: { play: PlayData }) {
+  const paths = useMemo(
+    () =>
+      Object.entries(play.ghosts ?? {})
+        .filter(([, g]) => g.length > 1)
+        .map(([id, g]) => ({ id, pts: g.map(([x, y]) => new THREE.Vector3(x, 0.08, y)) })),
+    [play],
+  )
+  return (
+    <group>
+      {paths.map((p) => (
+        <Line key={p.id} points={p.pts} color="#5fe9ff" lineWidth={1.6} transparent opacity={0.32} dashed dashSize={0.6} gapSize={0.45} depthWrite={false} />
+      ))}
+    </group>
+  )
+}
+
+/** "MODELLED" label as a canvas sprite (no DOM overlay, so nothing to unmount mid-render). */
+function makeLabelTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas')
+  c.width = 256
+  c.height = 64
+  const g = c.getContext('2d')!
+  g.fillStyle = 'rgba(4,10,18,0.78)'
+  g.strokeStyle = 'rgba(95,233,255,0.85)'
+  g.lineWidth = 4
+  g.beginPath()
+  g.roundRect(4, 6, 248, 52, 26)
+  g.fill()
+  g.stroke()
+  g.fillStyle = '#c9f7ff'
+  g.font = '700 30px "Avenir Next Condensed", "Arial Narrow", sans-serif'
+  g.textAlign = 'center'
+  g.textBaseline = 'middle'
+  g.fillText('MODELLED', 128, 33)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  return t
+}
+
+/** Dashed rings (and, before any selection, labels) on the defenders the model predicts while the ball is in the air. */
+function ModelledMarkers({ play, labels }: { play: PlayData; labels: boolean }) {
+  const ids = useMemo(() => play.players.filter((p) => p.side === 'D' && p.predicted).map((p) => p.nfl_id), [play])
+  const refs = useRef<Array<THREE.Group | null>>([])
+  const res = useMemo(() => {
+    // Ten arcs with gaps: reads as "marked", distinct from the solid ghost uncertainty rings.
+    const arcs: THREE.BufferGeometry[] = []
+    for (let i = 0; i < 10; i++) arcs.push(new THREE.RingGeometry(1.5, 1.62, 6, 1, (i * Math.PI) / 5, (Math.PI / 5) * 0.6))
+    const ring = new THREE.MeshBasicMaterial({ color: '#e6fbff', transparent: true, opacity: 0.6, depthWrite: false, toneMapped: false })
+    const tex = makeLabelTexture()
+    const label = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false, toneMapped: false })
+    return { arcs, ring, tex, label }
+  }, [])
+  useEffect(
+    () => () => {
+      res.arcs.forEach((a) => a.dispose())
+      res.ring.dispose()
+      res.tex.dispose()
+      res.label.dispose()
+    },
+    [res],
+  )
+  useFrame(({ clock }) => {
+    res.ring.opacity = 0.45 + 0.2 * Math.sin(clock.elapsedTime * 2.4)
+    ids.forEach((id, i) => {
+      const g = refs.current[i]
+      if (!g) return
+      const e = useWhatIf.getState().edits[id]
+      const s = e ?? throwState(play, id)
+      if (s) g.position.set(s.x, 0.05, s.y)
+      g.rotation.y = clock.elapsedTime * 0.4
+    })
+  })
+  return (
+    <group>
+      {ids.map((id, i) => (
+        <group key={id} ref={(g) => (refs.current[i] = g)}>
+          {res.arcs.map((a, k) => (
+            <mesh key={k} geometry={a} material={res.ring} rotation-x={-Math.PI / 2} />
+          ))}
+          <sprite material={res.label} position={[0, 2.9, 0]} scale={[2.6, 0.65, 1]} visible={labels} renderOrder={10} />
+        </group>
+      ))}
+    </group>
   )
 }
 

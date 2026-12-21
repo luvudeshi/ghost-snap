@@ -112,3 +112,105 @@ describe('playsByDefender', () => {
     expect(m.size).toBe(2)
   })
 })
+
+import { actionBounds, ghostGaps, pooledCoverage } from './story'
+import type { PlayData } from '../data/types'
+
+describe('story helpers', () => {
+  const play = {
+    meta: { ball_land: { x: 40, y: 20 }, los_x: 30, throw_frame: 1, fps: 10 },
+    num_frames: 3,
+    players: [
+      { nfl_id: 1, name: 'A', side: 'D', position: 'CB', predicted: true },
+      { nfl_id: 2, name: 'B', side: 'D', position: 'S', predicted: true },
+      { nfl_id: 3, name: 'C', side: 'O', position: 'WR', predicted: true },
+    ],
+    tracks: { '1': [[30, 20], [32, 20], [34, 20]], '2': [[30, 30], [31, 30], null], '3': [[30, 10], [35, 15], [40, 20]] },
+    ghosts: { '1': [[32, 20], [35, 20]], '2': [[31, 30], [31, 30]], '3': [[35, 15], [40, 20]] },
+  } as unknown as PlayData
+  it('ranks predicted defenders by real-vs-ghost gap at arrival', () => {
+    const g = ghostGaps(play)
+    expect(g.map((x) => x.nfl_id)).toEqual([1, 2])
+    expect(g[0].gap).toBeCloseTo(1)
+    expect(g[0].realToBall).toBeCloseTo(6)
+    expect(g[1].real).toEqual([31, 30]) // falls back to last tracked frame
+  })
+  it('bounds keep the aspect and include the ball', () => {
+    const b = actionBounds(play, 2, 2)
+    expect(b.w / b.h).toBeCloseTo(2)
+    expect(b.x0).toBeLessThan(40)
+    expect(b.x0 + b.w).toBeGreaterThan(40)
+  })
+  it('pools coverage by test points', () => {
+    expect(pooledCoverage({ a: { coverage80: 0.8, n_test: 100 }, b: { coverage80: 0.9, n_test: 300 } }, 80)).toBeCloseTo(0.875)
+    expect(pooledCoverage(undefined, 80)).toBeUndefined()
+  })
+})
+
+import { suggestCloser } from './story'
+
+describe('suggestCloser', () => {
+  it('moves the nearest modelled defender 2 yd toward the catch point', () => {
+    const play = {
+      meta: { ball_land: { x: 40, y: 20 }, throw_frame: 0 },
+      players: [
+        { nfl_id: 1, side: 'D', predicted: true },
+        { nfl_id: 2, side: 'D', predicted: true },
+        { nfl_id: 3, side: 'D', predicted: false },
+      ],
+      tracks: { '1': [[34, 20]], '2': [[40, 30]], '3': [[40, 21]] },
+    } as unknown as PlayData
+    const s = suggestCloser(play)!
+    expect(s.nfl_id).toBe(1)
+    expect(s.to[0]).toBeCloseTo(36)
+    expect(s.to[1]).toBeCloseTo(20)
+    const near = suggestCloser({ ...play, tracks: { ...play.tracks, '1': [[39, 20]] } } as unknown as PlayData)!
+    expect(near.to[0]).toBeCloseTo(39.5) // stops short of the ball
+  })
+})
+
+import { deltasFromStats } from './whatifDelta'
+
+describe('deltasFromStats', () => {
+  it('parses the inference display strings', () => {
+    const d = deltasFromStats({
+      'P(complete)': '61.2% (-9.5 pts)',
+      'P(interception)': '3.0% (+0.4 pts)',
+      'Yards if caught': '11.3 (−1.2)',
+      'Expected EPA': '+0.12 (-0.30)',
+      Inference: '80 ms · 24 samples · wasm',
+    })
+    expect(d.pComplete?.value).toBeCloseTo(0.612)
+    expect(d.pComplete?.delta).toBeCloseTo(-0.095)
+    expect(d.pInt?.delta).toBeCloseTo(0.004)
+    expect(d.yards?.delta).toBeCloseTo(-1.2)
+    expect(d.epa).toEqual({ value: 0.12, delta: -0.3 })
+    expect(deltasFromStats(undefined)).toEqual({})
+    expect(deltasFromStats({ 'P(complete)': 'n/a' }).pComplete).toBeUndefined()
+  })
+})
+
+import { autoQualityStep, lowerQuality } from './autoQuality'
+
+describe('autoQualityStep', () => {
+  const run = (fps: number, secs: number, q: 'high' | 'medium' | 'low' = 'high', throttled = false) => {
+    let st = { lowFor: 0, goodFor: 0 }
+    for (let t = 0; t < secs; t += 0.25) {
+      const r = autoQualityStep(st, q, fps, 0.25, throttled)
+      if (r.action !== 'none') return r.action
+      st = r.state
+    }
+    return 'none'
+  }
+  it('downgrades after 3 s under 40 fps', () => {
+    expect(run(30, 2.5)).toBe('none')
+    expect(run(30, 3.25)).toBe('downgrade')
+    expect(run(30, 3.25, 'low')).toBe('done')
+  })
+  it('settles when fps is fine and ignores throttled frames', () => {
+    expect(run(58, 11)).toBe('done')
+    expect(run(1, 20, 'high', true)).toBe('none')
+    expect(lowerQuality('high')).toBe('medium')
+    expect(lowerQuality('medium')).toBe('low')
+  })
+})
