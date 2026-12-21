@@ -22,8 +22,8 @@ Method details: [docs/method.md](docs/method.md).
 | Outcome model (P complete / INT / yards) | ✅ held-out Brier 0.122 (separation-only baseline: 0.182) |
 | Expected-points model (nflverse 2016–22) | ✅ done |
 | In-browser inference (ONNX Runtime Web worker) | ✅ live, ~1 s per re-simulation; TS ↔ Python parity tests (21) pass |
-| 3D app: Theater, What-If, Story, Ghosts, Evidence | 🟡 Theater (4 cameras) + What-If (drag/rotate a defender → live re-simulation, Δ completion / Δ EPA) live; Ghosts + Evidence pages still placeholders |
-| Official Kaggle BDB 2026 late-submission score | ✅ **private RMSE 0.573** (2-seed ensemble trained on all 18 weeks; single weeks 1–14 model 0.594, first draft 0.723). Larger-model ensemble in training |
+| 3D app: Story, Theater, What-If, Ghosts, Evidence | ✅ all five live. Landing page replays a real interception in the 3D stadium with a live telestrator; broadcast-style HUD; What-If leads with Δ completion chance; COG stat board with inline intervals; Evidence page with a one-screen "can you trust it?" summary. Frame cost 4.7 ms at High on an Apple M4 (was 10.9 ms) |
+| Official Kaggle BDB 2026 late-submission score | ✅ **private RMSE 0.548** (3-seed ensemble of the larger 7.7M-parameter model trained on all 18 weeks; earlier: 0.573 small ensemble, 0.594 single weeks 1–14 model, 0.723 first draft) |
 | Calibrated uncertainty | ✅ adaptive split-conformal: 50/80/90% bands cover 50.0/80.3/90.1% on held-out weeks |
 | Physical plausibility of samples | ✅ smooth sample projection: sample speed p99 10.9 yd/s vs 10.0 real (raw flow: 28.9) |
 | Counterfactual sanity test | ✅ moving the nearest modelled defender 2 yd closer at the throw lowers P(complete) in 77% of plays (mean −10.4 pts); 2 yd farther raises it in 75% |
