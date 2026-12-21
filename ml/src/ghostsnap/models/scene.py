@@ -71,11 +71,24 @@ class Block(nn.Module):
         return x + self.ff(self.n2(x))
 
 
+class ConvRes(nn.Module):
+    """Pre-activation 1-D residual block over the time axis."""
+
+    def __init__(self, c: int, k: int = 5):
+        super().__init__()
+        self.c1 = nn.Conv1d(c, c, k, padding=k // 2)
+        self.c2 = nn.Conv1d(c, c, k, padding=k // 2)
+
+    def forward(self, x):
+        return x + self.c2(F.gelu(self.c1(F.gelu(x))))
+
+
 class GhostNet(nn.Module):
     def __init__(self, d: int = 192, heads: int = 6, layers: int = 5, flow_layers: int = 3,
-                 t_out: int = T_OUT_MAX):
+                 t_out: int = T_OUT_MAX, decoder: str = "mlp", conv_c: int = 64, conv_blocks: int = 4):
         super().__init__()
-        self.d, self.t_out = d, t_out
+        assert decoder in ("mlp", "conv"), decoder
+        self.d, self.t_out, self.decoder, self.conv_c = d, t_out, decoder, conv_c
         self.hist_in = nn.Sequential(nn.Linear(T_IN * N_HIST + N_STATIC, d), nn.GELU(), nn.Linear(d, d))
         self.side = nn.Embedding(3, d)
         self.role = nn.Embedding(len(ROLES) + 1, d)
@@ -84,8 +97,18 @@ class GhostNet(nn.Module):
         self.blocks = nn.ModuleList([Block(d, heads) for _ in range(layers)])
         self.norm = nn.LayerNorm(d)
         # deterministic decoder: token + time embedding (+ per-agent ball geometry) -> residual
-        self.t_emb = nn.Sequential(nn.Linear(64, d), nn.GELU(), nn.Linear(d, d))
-        self.dec = nn.Sequential(nn.Linear(d, d), nn.GELU(), nn.Linear(d, d), nn.GELU(), nn.Linear(d, 3))
+        if decoder == "mlp":
+            self.t_emb = nn.Sequential(nn.Linear(64, d), nn.GELU(), nn.Linear(d, d))
+            self.dec = nn.Sequential(nn.Linear(d, d), nn.GELU(), nn.Linear(d, d), nn.GELU(), nn.Linear(d, 3))
+        else:
+            # conv decoder (1st-place style): token -> [T,c] map + per-frame embedding -> Conv1d ResBlocks
+            # -> per-frame (dx_step, dy_step, logvar); displacement = cumsum of (faded CV step + step)
+            self.c_proj = nn.Linear(d, t_out * conv_c)
+            self.c_frame = nn.Parameter(torch.randn(conv_c, t_out) * 0.02)
+            self.c_blocks = nn.Sequential(*[ConvRes(conv_c) for _ in range(conv_blocks)])
+            self.c_out = nn.Conv1d(conv_c, 3, 1)
+            nn.init.zeros_(self.c_out.weight)
+            nn.init.zeros_(self.c_out.bias)
         self.decay = nn.Linear(d, 1)  # learned per-agent fade of the constant-velocity prior
         # flow head
         self.f_in = nn.Linear(t_out * 2, d)
@@ -109,6 +132,8 @@ class GhostNet(nn.Module):
     def mean(self, tokens, last_vel):
         """Deterministic displacement [B,N,T,2] (yards) and log-variance [B,N,T,1]."""
         T = self.t_out
+        if self.decoder == "conv":
+            return self._mean_conv(tokens, last_vel)
         t = torch.arange(1, T + 1, device=tokens.device)
         te = self.t_emb(sinusoid(t, 64))  # [T,d]
         h = tokens.unsqueeze(2) + te  # [B,N,T,d]
@@ -119,6 +144,18 @@ class GhostNet(nn.Module):
         cv = last_vel.unsqueeze(2) * tsec * fade
         logvar = logvar + 2 * torch.log(tsec + 0.05)  # variance grows with horizon
         return cv + resid * tsec.clamp(max=3.0), logvar
+
+    def _mean_conv(self, tokens, last_vel):
+        B, N, _ = tokens.shape
+        T, c = self.t_out, self.conv_c
+        h = self.c_proj(tokens).reshape(-1, c, T) + self.c_frame  # [B*N,c,T]
+        out = self.c_out(self.c_blocks(h)).reshape(B, N, 3, T).transpose(2, 3)  # [B,N,T,3]
+        step, logvar = out[..., :2], out[..., 2:3]
+        fade = torch.sigmoid(self.decay(tokens)).unsqueeze(2)  # [B,N,1,1]
+        disp = torch.cumsum(last_vel.unsqueeze(2) * 0.1 * fade + step, dim=2)
+        t = torch.arange(1, T + 1, device=tokens.device)
+        tsec = (t.float() / 10.0).view(1, 1, T, 1)
+        return disp, logvar + 2 * torch.log(tsec + 0.05)
 
     def forward(self, hist, static, cats, glob, agent_mask, last_vel):
         """-> mean [B,N,T,2], logvar [B,N,T,1], tokens [B,N,d], pair feats [B,N,N,P]"""

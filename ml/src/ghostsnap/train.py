@@ -95,6 +95,7 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--max-minutes", type=float, default=1e9)
     ap.add_argument("--loss", choices=["nll", "mse"], default="nll")
+    ap.add_argument("--decoder", choices=["mlp", "conv"], default="mlp")
     ap.add_argument("--save-last", action="store_true",
                     help="keep final EMA weights (no epoch selection on val) - for out-of-fold models")
     a = ap.parse_args()
@@ -108,7 +109,10 @@ def main() -> None:
     print(f"device={dev} train={len(tr['seq_in'])} val={len(va['seq_in'])} cv_baseline_val={base:.4f}",
           flush=True)
 
-    model = GhostNet(d=a.d, layers=a.layers).to(dev)
+    cfg = {"d": a.d, "layers": a.layers}
+    if a.decoder != "mlp":  # keep cfg of default runs identical to older checkpoints
+        cfg["decoder"] = a.decoder
+    model = GhostNet(**cfg).to(dev)
     ema = AveragedModel(model, multi_avg_fn=get_ema_multi_avg_fn(a.ema))
     print(f"params={sum(p.numel() for p in model.parameters()) / 1e6:.2f}M", flush=True)
     opt = torch.optim.RAdam(model.parameters(), lr=a.lr, weight_decay=1e-4)
@@ -150,7 +154,7 @@ def main() -> None:
               f"({(time.time() - t0) / 60:.1f}m)", flush=True)
         if val < best or a.save_last:
             best = min(best, val)
-            torch.save({"state": ema.module.state_dict(), "cfg": {"d": a.d, "layers": a.layers},
+            torch.save({"state": ema.module.state_dict(), "cfg": cfg,
                         "val_rmse": val, "args": vars(a)}, ARTIFACTS / f"ghostnet_{a.name}.pt")
         if (time.time() - t0) / 60 > a.max_minutes:
             break

@@ -128,3 +128,30 @@ def test_model_overfits_synthetic_batch():
     assert loss.item() < first
     s = m.sample(tok.detach(), pf, f["agent_mask"], mean.detach(), n=3, steps=4)
     assert torch.isfinite(s).all()
+
+
+def test_conv_decoder_overfits_synthetic_batch():
+    torch.manual_seed(0)
+    f = featurize(_t(_raw(8)))
+    m = GhostNet(d=64, heads=4, layers=2, flow_layers=1, decoder="conv")
+    keys = [k for k in MODEL_KEYS]
+    with torch.no_grad():  # zero-init head == faded constant-velocity prior
+        mean0, _, tok0, _ = m(*[f[k] for k in keys])
+        fade = torch.sigmoid(m.decay(tok0)).unsqueeze(2)
+        t = torch.arange(1, T_OUT_MAX + 1).float().view(1, 1, -1, 1) / 10.0
+        assert torch.allclose(mean0, f["last_vel"].unsqueeze(2) * t * fade, atol=1e-4)
+    opt = torch.optim.Adam(m.parameters(), 2e-3)
+    first = None
+    for _ in range(150):
+        mean, lv, tok, pf = m(*[f[k] for k in keys])
+        loss = nll_loss(mean, lv, f["target"], f["tmask"])
+        loss = loss + 0.3 * m.flow_loss(tok, pf, f["agent_mask"], mean, f["target"], f["tmask"].float())
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+        first = first if first is not None else loss.item()
+    assert loss.item() < 0.5 * first
+    assert mean.shape == f["target"].shape and lv.shape == f["target"].shape[:3] + (1,)
+    assert torch.isfinite(mean).all() and torch.isfinite(lv).all()
+    s = m.sample(tok.detach(), pf, f["agent_mask"], mean.detach(), n=3, steps=4)
+    assert torch.isfinite(s).all()

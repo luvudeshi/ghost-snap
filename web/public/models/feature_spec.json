@@ -1,0 +1,54 @@
+{
+ "T_IN": 20,
+ "T_OUT": 64,
+ "L_IN": 40,
+ "N_MAX": 16,
+ "hist_features": [
+  "x_ball",
+  "y_ball",
+  "x_rec",
+  "y_rec",
+  "vx",
+  "vy",
+  "a",
+  "sin_o",
+  "cos_o",
+  "sin_dir",
+  "cos_dir"
+ ],
+ "model_inputs": [
+  "hist",
+  "static",
+  "cats",
+  "glob",
+  "agent_mask",
+  "last_vel"
+ ],
+ "flow_sigma": 1.0,
+ "flow_steps": 10,
+ "field": {
+  "x": 120.0,
+  "y": 53.3
+ },
+ "outcome_features": [
+  "rec_ball",
+  "def_ball_min",
+  "def_rec_min",
+  "def_ball_2nd",
+  "n_def_2yd",
+  "n_def_5yd",
+  "air_time",
+  "depth",
+  "sideline",
+  "rec_speed",
+  "def_close_min",
+  "rec_ball_dy"
+ ],
+ "scales": {
+  "pos": 10.0,
+  "vel": 10.0,
+  "los": 20.0,
+  "nfo": 30.0
+ },
+ "data_license": "NFL Big Data Bowl 2026 (NFL Next Gen Stats), CC BY-NC 4.0"
+}
