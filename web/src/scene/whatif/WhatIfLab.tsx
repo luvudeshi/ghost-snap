@@ -2,6 +2,7 @@ import { Line, OrbitControls, TransformControls } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { normalizeGhostPaths } from '../../data/loadPlay'
 import type { PlayData } from '../../data/types'
 import { clamp, headingToYaw } from '../../lib/field'
@@ -27,7 +28,9 @@ export function throwState(play: PlayData, id: number) {
  */
 export function WhatIfLab({ play, mode, onEdit, view = 'edited' }: { play: PlayData; mode: GizmoMode; onEdit?: (e: WhatIfEditEvent) => void; view?: GhostView }) {
   const selectedId = useWhatIf((s) => s.selectedId)
-  const edits = useWhatIf((s) => s.edits)
+  // Only whether anything is edited: a drag updates `edits` on every pointer
+  // move, and re-rendering the whole play scene for that made dragging stutter.
+  const edited = useWhatIf((s) => Object.keys(s.edits).length > 0)
   const prediction = useWhatIf((s) => s.prediction)
   const [hover, setHover] = useState<number | null>(null)
   const proxy = useMemo(() => new THREE.Object3D(), [])
@@ -41,7 +44,6 @@ export function WhatIfLab({ play, mode, onEdit, view = 'edited' }: { play: PlayD
     () => (!showBase && prediction ? { ...play, ...normalizeGhostPaths(play, { ghosts: prediction.ghosts, samples: prediction.samples, ghost_sigma: prediction.ghost_sigma }) } : play),
     [play, prediction, showBase],
   )
-  const edited = Object.keys(edits).length > 0
   // Base view always has ghosts (from the play file); edited view waits for the re-simulation.
   const showGhosts = view === 'base' || !edited || !!prediction
 
@@ -163,9 +165,7 @@ export function WhatIfLab({ play, mode, onEdit, view = 'edited' }: { play: PlayD
         onSelect={(id) => useWhatIf.getState().select(id)}
         onHover={setHover}
       />
-      {Object.values(edits).map((e) => (
-        <EditTrace key={e.nfl_id} edit={e} />
-      ))}
+      <EditTraces />
       {/* Unedited ghost paths, dimmed, so the change is visible against the base. */}
       {!showBase && <BasePaths play={play} />}
       <ModelledMarkers play={play} labels={selectedId === null && !edited} />
@@ -236,8 +236,11 @@ function ModelledMarkers({ play, labels }: { play: PlayData; labels: boolean }) 
   const refs = useRef<Array<THREE.Group | null>>([])
   const res = useMemo(() => {
     // Ten arcs with gaps: reads as "marked", distinct from the solid ghost uncertainty rings.
-    const arcs: THREE.BufferGeometry[] = []
-    for (let i = 0; i < 10; i++) arcs.push(new THREE.RingGeometry(1.5, 1.62, 6, 1, (i * Math.PI) / 5, (Math.PI / 5) * 0.6))
+    // Merged into one geometry: one draw call per marker instead of ten.
+    const parts: THREE.BufferGeometry[] = []
+    for (let i = 0; i < 10; i++) parts.push(new THREE.RingGeometry(1.5, 1.62, 6, 1, (i * Math.PI) / 5, (Math.PI / 5) * 0.6))
+    const arcs = [mergeGeometries(parts)!]
+    parts.forEach((g) => g.dispose())
     const ring = new THREE.MeshBasicMaterial({ color: '#e6fbff', transparent: true, opacity: 0.6, depthWrite: false, toneMapped: false })
     const tex = makeLabelTexture()
     const label = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false, toneMapped: false })
@@ -274,6 +277,18 @@ function ModelledMarkers({ play, labels }: { play: PlayData; labels: boolean }) 
         </group>
       ))}
     </group>
+  )
+}
+
+/** Traces for every edit; the only part of the lab that re-renders during a drag. */
+function EditTraces() {
+  const edits = useWhatIf((s) => s.edits)
+  return (
+    <>
+      {Object.values(edits).map((e) => (
+        <EditTrace key={e.nfl_id} edit={e} />
+      ))}
+    </>
   )
 }
 

@@ -49,6 +49,12 @@ export function FpsProbe() {
   }, [gl, get])
   useFrame((_, dt) => {
     const a = acc.current
+    // A long gap means the loop was paused or the tab hidden: start a fresh window.
+    if (dt > 0.25) {
+      a.frames = 0
+      a.time = 0
+      return
+    }
     a.frames++
     a.time += dt
     if (a.time >= 0.5) {

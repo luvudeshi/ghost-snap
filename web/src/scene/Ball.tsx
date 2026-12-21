@@ -6,6 +6,11 @@ import type { PlayData } from '../data/types'
 import { ballPosition } from '../lib/ballArc'
 import { ballAt, getBallArc } from '../lib/ballState'
 
+// Scratch vectors for the per-frame trail rebuild (no allocations in the loop).
+const _dir = new THREE.Vector3()
+const _toCam = new THREE.Vector3()
+const _side = new THREE.Vector3()
+
 /** Football, its predicted flight arc, a short glowing trail and the landing marker. */
 export function Ball({ play, getT }: { play: PlayData; getT: () => number }) {
   const ball = useRef<THREE.Group>(null)
@@ -74,9 +79,9 @@ export function Ball({ play, getT }: { play: PlayData; getT: () => number }) {
           const tau = Math.max(0, b.tau - 0.35 * (1 - i / (n - 1)))
           const p = ballPosition(arc, tau)
           const p2 = ballPosition(arc, tau + 0.01)
-          const dirv = new THREE.Vector3(p2.x - p.x, p2.h - p.h, p2.y - p.y).normalize()
-          const toCam = new THREE.Vector3(cam.x - p.x, cam.y - p.h, cam.z - p.y).normalize()
-          const side = new THREE.Vector3().crossVectors(dirv, toCam).normalize().multiplyScalar(0.09 * (i / (n - 1)))
+          const dirv = _dir.set(p2.x - p.x, p2.h - p.h, p2.y - p.y).normalize()
+          const toCam = _toCam.set(cam.x - p.x, cam.y - p.h, cam.z - p.y).normalize()
+          const side = _side.crossVectors(dirv, toCam).normalize().multiplyScalar(0.09 * (i / (n - 1)))
           pos.setXYZ(i * 2, p.x + side.x, p.h + side.y, p.y + side.z)
           pos.setXYZ(i * 2 + 1, p.x - side.x, p.h - side.y, p.y - side.z)
         }

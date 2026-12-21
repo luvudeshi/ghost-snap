@@ -1,8 +1,9 @@
 import { Lightformer, Environment, Sparkles } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import type React from 'react'
-import { useLayoutEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { CENTER_Y } from '../lib/field'
 import type { Quality } from '../state/store'
 import { BOWL, BOWL_PROFILE, RIBBON, SEATING, evalSeg, loopByArcLength, loopParams, sweepProfile } from './stadiumGeometry'
@@ -68,10 +69,17 @@ const PALETTE = ['#1d2433', '#2b3242', '#3a3f4f', '#6b2b2b', '#8a6d3b', '#28466e
 function Crowd({ quality }: { quality: Quality }) {
   const ref = useRef<THREE.InstancedMesh>(null)
   const { geometry, count, matrices } = useMemo(() => {
-    // One tapered box per spectator (8 verts / 12 tris) keeps 20k+ fans cheap.
-    const g = new THREE.CylinderGeometry(0.16, 0.25, 0.9, 4, 1)
-    g.rotateY(Math.PI / 4)
-    g.translate(0, 0.45, 0)
+    // One tapered box per spectator keeps 20k+ fans cheap: four sides plus a
+    // top quad (10 tris, 14 verts). The bottom sits on the seat and is never seen.
+    const sides = new THREE.CylinderGeometry(0.16, 0.25, 0.9, 4, 1, true)
+    sides.rotateY(Math.PI / 4)
+    sides.translate(0, 0.45, 0)
+    const top = new THREE.PlaneGeometry(0.16 * Math.SQRT2, 0.16 * Math.SQRT2)
+    top.rotateX(-Math.PI / 2)
+    top.translate(0, 0.9, 0)
+    const g = mergeGeometries([sides, top])!
+    sides.dispose()
+    top.dispose()
     let seed = 1234567
     const rnd = () => {
       seed = (seed * 16807) % 2147483647
@@ -289,31 +297,56 @@ function LightTowers({ quality }: { quality: Quality }) {
         vertexShader: shaftVertex,
         fragmentShader: shaftFragment,
         uniforms: {
-          uIntensity: { value: quality === 'high' ? 0.11 : 0.08 },
+          // Back faces only (x2 intensity): the same look as both sides, at half
+          // the overdraw of these big additive cones, and still visible from inside one.
+          uIntensity: { value: quality === 'high' ? 0.22 : 0.16 },
           uTime: { value: 0 },
           uColor: { value: new THREE.Color('#cfe2ff') },
         },
         transparent: true,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
-        side: THREE.DoubleSide,
+        side: THREE.BackSide,
         toneMapped: false,
         fog: false,
       }),
     [quality],
   )
 
-  const shafts = useMemo(
-    () =>
-      towers.map((t) => {
-        const dir = new THREE.Vector3().subVectors(t.aim, t.bank)
-        const len = dir.length()
-        const g = new THREE.CylinderGeometry(2.6, 26, len, 24, 1, true)
-        g.translate(0, -len / 2, 0) // top at the origin, pointing -Y
-        const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir.clone().normalize())
-        return { g, q, pos: t.bank.clone() }
-      }),
-    [towers],
+  // Poles, lamp banks and light shafts are static: one merged geometry each
+  // (3 draw calls instead of 24, in both the main and the reflection pass).
+  const { poles, banks, shafts } = useMemo(() => {
+    const o = new THREE.Object3D()
+    const poleGeos: THREE.BufferGeometry[] = []
+    const bankGeos: THREE.BufferGeometry[] = []
+    const shaftGeos: THREE.BufferGeometry[] = []
+    for (const t of towers) {
+      poleGeos.push(new THREE.CylinderGeometry(0.7, 1.3, t.bank.y, 10).translate(t.base.x, t.bank.y / 2, t.base.z))
+      o.position.copy(t.bank)
+      o.lookAt(t.aim)
+      o.updateMatrix()
+      bankGeos.push(new THREE.BoxGeometry(cols * 1.5 + 1, rows * 1.5 + 1, 0.5).applyMatrix4(o.matrix))
+      const dir = new THREE.Vector3().subVectors(t.aim, t.bank)
+      const len = dir.length()
+      const g = new THREE.CylinderGeometry(2.6, 26, len, 24, 1, true)
+      g.translate(0, -len / 2, 0) // top at the origin, pointing -Y
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir.normalize())
+      shaftGeos.push(g.applyMatrix4(new THREE.Matrix4().compose(t.bank, q, new THREE.Vector3(1, 1, 1))))
+    }
+    const merge = (gs: THREE.BufferGeometry[]) => {
+      const m = mergeGeometries(gs)!
+      gs.forEach((g) => g.dispose())
+      return m
+    }
+    return { poles: merge(poleGeos), banks: merge(bankGeos), shafts: merge(shaftGeos) }
+  }, [towers])
+  useEffect(
+    () => () => {
+      poles.dispose()
+      banks.dispose()
+      shafts.dispose()
+    },
+    [poles, banks, shafts],
   )
 
   useLayoutEffect(() => {
@@ -343,28 +376,18 @@ function LightTowers({ quality }: { quality: Quality }) {
 
   return (
     <group>
-      {towers.map((t, i) => (
-        <group key={i}>
-          <mesh position={[t.base.x, t.bank.y / 2, t.base.z]} castShadow={false}>
-            <cylinderGeometry args={[0.7, 1.3, t.bank.y, 10]} />
-            <meshStandardMaterial color="#20252e" roughness={0.6} metalness={0.6} />
-          </mesh>
-          <mesh
-            position={t.bank}
-            onUpdate={(self) => self.lookAt(t.aim)}
-          >
-            <boxGeometry args={[cols * 1.5 + 1, rows * 1.5 + 1, 0.5]} />
-            <meshStandardMaterial color="#141820" roughness={0.5} metalness={0.7} />
-          </mesh>
-        </group>
-      ))}
+      <mesh geometry={poles}>
+        <meshStandardMaterial color="#20252e" roughness={0.6} metalness={0.6} />
+      </mesh>
+      <mesh geometry={banks}>
+        <meshStandardMaterial color="#141820" roughness={0.5} metalness={0.7} />
+      </mesh>
       {/* Lamps skip the turf reflection: sharp bright grids read as artifacts on wet grass. */}
       <instancedMesh ref={lampsRef} args={[undefined, undefined, lampCount]} frustumCulled={false} layers={NO_REFLECT_LAYER}>
         <circleGeometry args={[0.55, 16]} />
         <meshBasicMaterial color={new THREE.Color('#eaf2ff').multiplyScalar(14)} toneMapped={false} />
       </instancedMesh>
-      {quality !== 'low' &&
-        shafts.map((s, i) => <mesh key={i} geometry={s.g} material={shaftMat} position={s.pos} quaternion={s.q} renderOrder={5} />)}
+      {quality !== 'low' && <mesh geometry={shafts} material={shaftMat} renderOrder={5} frustumCulled={false} />}
     </group>
   )
 }

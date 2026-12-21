@@ -34,6 +34,13 @@ export interface AthleteProps {
 }
 
 const _q = new THREE.Quaternion()
+
+/** True when two skeletons drive the same bones with the same bind inverses. */
+function sharesRig(a: THREE.Skeleton, b: THREE.Skeleton): boolean {
+  if (a === b) return true
+  if (a.bones.length !== b.bones.length) return false
+  return a.bones.every((bone, i) => bone === b.bones[i] && a.boneInverses[i].equals(b.boneInverses[i]))
+}
 const _up = new THREE.Vector3(0, 1, 0)
 
 export function Athlete(props: AthleteProps) {
@@ -61,20 +68,40 @@ export function Athlete(props: AthleteProps) {
       variant === 'ghost'
         ? (() => {
             const h = makeHoloMaterial(GHOST_COLOR)
-            return { main: h, joints: h, helmet: h, pads: h }
+            return { main: h, joints: h, helmet: h, pads: h, ghost: h }
           })()
-        : makeKitMaterials(player.side)
+        : (() => {
+            // "ghost" never occurs on a real athlete (those meshes are dropped below);
+            // map it to the jersey so the record is complete without sharing (and
+            // later disposing) the module-level untracked material.
+            const kit = makeKitMaterials(player.side)
+            return { ...kit, ghost: kit.main }
+          })()
     const meshes: Array<{ mesh: THREE.Mesh; part: AthletePart }> = []
+    const drop: THREE.Object3D[] = []
+    let skeleton: THREE.Skeleton | null = null
     model.traverse((o) => {
       const m = o as THREE.Mesh
       if (!m.isMesh) return
+      // The asset carries merged meshes for both variants; keep only ours.
+      if (m.userData.variant && m.userData.variant !== variant) {
+        drop.push(m)
+        return
+      }
       const part = (m.userData.part as AthletePart) ?? 'main'
       m.material = materials[part]
       m.castShadow = variant === 'real'
       m.receiveShadow = false
       m.frustumCulled = false
+      // One skeleton per athlete: bone matrices are computed and uploaded once per frame.
+      const sk = m as THREE.SkinnedMesh
+      if (sk.isSkinnedMesh) {
+        if (!skeleton) skeleton = sk.skeleton
+        else if (sharesRig(sk.skeleton, skeleton)) sk.skeleton = skeleton
+      }
       meshes.push({ mesh: m, part })
     })
+    for (const o of drop) o.removeFromParent()
     return { model, mixer, actions, durations, materials, meshes }
   }, [asset, variant, player.side])
 

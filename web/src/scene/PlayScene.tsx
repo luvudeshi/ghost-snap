@@ -4,6 +4,7 @@ import type { PlayData } from '../data/types'
 import { Ball } from './Ball'
 import { ProbabilityCloud } from './ProbabilityCloud'
 import { Ribbons } from './Ribbons'
+import { Warmup } from './Warmup'
 import { Athlete, type PoseOverride } from './players/Athlete'
 import { GHOST_COLOR, KIT } from './players/teamStyle'
 
@@ -100,6 +101,7 @@ export function PlayScene(props: PlaySceneProps) {
       />
       <ProbabilityCloud play={play} getT={getT} getVisible={() => getLayers().cloud} />
       <Ball play={play} getT={getT} />
+      <Warmup />
     </group>
   )
 }
