@@ -88,7 +88,6 @@ export default function EvidencePage() {
                 {r.test_weeks && <span>Test weeks {r.test_weeks.join(' and ')} of 2023</span>}
                 {isNum(r.n_test_plays) && <span>{int(r.n_test_plays)} test passes</span>}
                 {isNum(r.n_test_points) && <span>{int(r.n_test_points)} player-frames</span>}
-                {r.model !== 'final' && <span className="warn">Interim numbers</span>}
               </p>
             )}
           </div>
@@ -838,7 +837,6 @@ function Weaknesses({ r, c, k }: { r?: Report; c?: CogReport; k?: KaggleReport }
   const latest = latestSubmission(k?.submissions).latest?.private_rmse
   const fifty = k?.leaderboard_reference?.fiftieth_place_approx
   if (isNum(latest) && isNum(fifty) && latest > fifty) items.push(<>On the Kaggle benchmark the model is behind the top 50 ({fmt(latest, 3)} vs about {fmt(fifty, 3)} RMSE).</>)
-  if (r && r.model !== 'final') items.push(<>These are interim results{r.model ? ` (model “${r.model}”)` : ''} and will change as training finishes.</>)
   if (!items.length) return null
   return (
     <div className="weak">
