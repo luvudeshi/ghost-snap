@@ -98,3 +98,9 @@ class GhostEngine {
 }
 
 export const ghostEngine = new GhostEngine()
+
+// Debug hook for verifying inference from the console: __ghostSnap.simulate(play, edits)
+;(globalThis as unknown as { __ghostSnap?: unknown }).__ghostSnap = {
+  simulate: (p: PlayModelData, e: WhatIfEdit[] = [], n = 16) => ghostEngine.simulate(p, e, n),
+  epa: (p: PlayModelData, r: SimResult) => ghostEngine.epa(p, r),
+}

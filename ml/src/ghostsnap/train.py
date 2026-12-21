@@ -89,6 +89,7 @@ def main() -> None:
     ap.add_argument("--lr", type=float, default=5e-4)
     ap.add_argument("--d", type=int, default=192)
     ap.add_argument("--layers", type=int, default=4)
+    ap.add_argument("--heads", type=int, default=6, help="attention heads (d must be divisible)")
     ap.add_argument("--flow-weight", type=float, default=0.3)
     ap.add_argument("--shift-p", type=float, default=0.675)
     ap.add_argument("--ema", type=float, default=0.999)
@@ -109,7 +110,7 @@ def main() -> None:
     print(f"device={dev} train={len(tr['seq_in'])} val={len(va['seq_in'])} cv_baseline_val={base:.4f}",
           flush=True)
 
-    cfg = {"d": a.d, "layers": a.layers}
+    cfg = {"d": a.d, "layers": a.layers, "heads": a.heads}
     if a.decoder != "mlp":  # keep cfg of default runs identical to older checkpoints
         cfg["decoder"] = a.decoder
     model = GhostNet(**cfg).to(dev)

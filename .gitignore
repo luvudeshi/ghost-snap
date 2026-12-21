@@ -8,3 +8,5 @@ ml/artifacts/
 .DS_Store
 .env
 kaggle.json
+.env.local
+.vercel

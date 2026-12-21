@@ -59,6 +59,7 @@ const TOUCHBACK_YL100 = 80
 const clamp = (x: number, lo: number, hi: number) => Math.min(Math.max(x, lo), hi)
 
 export function ep(t: EPTable, down: number, ydstogo: number, yl100: number): number {
+  if (![down, ydstogo, yl100].every(Number.isFinite)) return NaN
   const d = clamp(Math.trunc(down), 1, 4)
   const y = clamp(Math.round(yl100), 1, 99)
   const g = clamp(Math.round(ydstogo), 1, Math.min(t.ydstogo_max, y))
