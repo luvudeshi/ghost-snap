@@ -39,7 +39,7 @@ from __future__ import annotations
 
 import json
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import lightgbm as lgb
@@ -181,7 +181,7 @@ def main() -> None:
             "https://github.com/nflverse/nflverse-data",
             "seasons": SEASONS,
             "license": "CC-BY 4.0 (nflverse); attribution: nflverse project",
-            "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "built_at": datetime.now(UTC).isoformat(timespec="seconds"),
             "target": "nflverse ep (pre-snap expected next score, offense POV)",
             "filters": "REG; play_type in pass/run/punt/field_goal; qtr 1-4; "
             "half_seconds_remaining>120; 0.05<=wp<=0.95; ydstogo capped at 30",

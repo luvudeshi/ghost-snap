@@ -17,7 +17,16 @@ import polars as pl
 import torch
 
 from ghostsnap.config import (
-    ARTIFACTS, FIELD_X, FIELD_Y, FLOW_SIGMA, HIST_FEATURES, L_IN, PARQUET, T_IN, T_OUT_MAX, TEST_WEEKS,
+    ARTIFACTS,
+    FIELD_X,
+    FIELD_Y,
+    FLOW_SIGMA,
+    HIST_FEATURES,
+    L_IN,
+    PARQUET,
+    T_IN,
+    T_OUT_MAX,
+    TEST_WEEKS,
 )
 from ghostsnap.data.build import load_weeks
 from ghostsnap.data.featurize import MODEL_KEYS
@@ -26,10 +35,10 @@ from ghostsnap.eval.predict import features_np, load, predict_mean, predict_samp
 from ghostsnap.models.outcome import FEATURES
 
 OUT = ARTIFACTS / "web"
-R = lambda a, n=2: np.round(np.asarray(a, dtype=np.float64), n).tolist()  # noqa: E731
+R = lambda a, n=2: np.round(np.asarray(a, dtype=np.float64), n).tolist()
 
 
-def pick_plays(d: dict, sup: pl.DataFrame, n: int, seed: int = 0) -> np.ndarray:
+def pick_plays(d: dict, sup: pl.DataFrame, n: int, seed: int = 0, featured_per: int = 2) -> np.ndarray:
     keys = pl.DataFrame({"game_id": d["game_id"], "play_id": d["play_id"], "i": np.arange(len(d["game_id"]))})
     j = keys.join(sup, on=["game_id", "play_id"]).filter(pl.col("pass_result").is_in(["C", "I", "IN"]))
     depth = (d["ball_land"][:, 0] - d["los_x"])[j["i"].to_numpy()]
@@ -39,7 +48,17 @@ def pick_plays(d: dict, sup: pl.DataFrame, n: int, seed: int = 0) -> np.ndarray:
     picks |= set(j.sort("depth", descending=True)["i"].to_list()[:30])
     rest = [i for i in j["i"].to_list() if i not in picks]
     picks |= set(rng.choice(rest, max(0, n - len(picks)), replace=False).tolist())
-    return np.array(sorted(picks))[:n]
+    picks = set(sorted(picks)[:n])
+    # featured: plays of the leaderboard's top/bottom defenders, so the Ghosts page can link to them
+    lb_path = ARTIFACTS / "cog_leaderboard.json"
+    if lb_path.exists() and featured_per > 0:
+        lb = json.loads(lb_path.read_text())
+        ids = [r["nfl_id"] for r in lb[:10] + lb[-10:]]
+        ok = set(j["i"].to_list())
+        for nid in ids:
+            hits = [int(b) for b in np.nonzero(((d["nfl_ids"] == nid) & d["pred_mask"]).any(1))[0] if int(b) in ok]
+            picks |= set(hits[:featured_per])
+    return np.array(sorted(picks))
 
 
 def derive_motion(xy: np.ndarray) -> np.ndarray:
@@ -150,7 +169,8 @@ def main() -> None:
                                             f"{info['possession_team']} vs {info['defensive_team']}",
                       "description": info["play_description"], "pass_result": info["pass_result"],
                       "depth": round(float(sub["ball_land"][j][0] - sub["los_x"][j]), 1),
-                      "coverage": info["team_coverage_type"]})
+                      "coverage": info["team_coverage_type"],
+                      "defender_ids": [p["nfl_id"] for p in players if p["side"] == "D"]})
     (OUT / "plays" / "index.json").write_text(json.dumps(index, indent=0))
 
     for f in ("encoder.onnx", "flow_step.onnx", "outcome.onnx"):

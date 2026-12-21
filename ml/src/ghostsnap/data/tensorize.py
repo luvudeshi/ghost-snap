@@ -14,7 +14,15 @@ import numpy as np
 import polars as pl
 
 from ghostsnap.config import (
-    HEIGHT_MEAN, HEIGHT_STD, L_IN, L_OUT, N_MAX, POSITIONS, ROLES, WEIGHT_MEAN, WEIGHT_STD,
+    HEIGHT_MEAN,
+    HEIGHT_STD,
+    L_IN,
+    L_OUT,
+    N_MAX,
+    POSITIONS,
+    ROLES,
+    WEIGHT_MEAN,
+    WEIGHT_STD,
 )
 
 ROLE_IDX = {r: i + 1 for i, r in enumerate(ROLES)}  # 0 = pad

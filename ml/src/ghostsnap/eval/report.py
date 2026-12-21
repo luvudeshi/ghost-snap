@@ -55,7 +55,7 @@ def conformal(scores_val, h_val, scores_test, h_test):
         st = scores_test[(h_test >= lo) & (h_test <= hi)]
         if len(sv) < 50 or len(st) == 0:
             continue
-        row = {"n_cal": int(len(sv)), "n_test": int(len(st))}
+        row = {"n_cal": len(sv), "n_test": len(st)}
         for a in LEVELS:
             q = float(np.quantile(sv, min(1.0, math.ceil((len(sv) + 1) * a) / len(sv))))
             row[f"q{int(a * 100)}"] = q
@@ -131,7 +131,7 @@ def counterfactual_checks(model, outcome, d, n_plays=600, delta=2.0):
     summ = {}
     for name, rows in res.items():
         a = np.array(rows)
-        summ[name] = {"n": int(len(a)), "mean_delta_p_complete": float(a[:, 0].mean()),
+        summ[name] = {"n": len(a), "mean_delta_p_complete": float(a[:, 0].mean()),
                       "share_p_complete_moved_expected_way": float(
                           ((a[:, 0] < 0) if name == "closer" else (a[:, 0] > 0)).mean()),
                       "mean_delta_arrival_dist_yd": float(a[:, 1].mean())}
@@ -152,7 +152,7 @@ def main() -> None:
     kin = kinematic_baseline(te, lp, lv, T)
     rec = (te["cats"][..., 1] == ROLE_TARGET)[..., None] & m
     dfn = (te["cats"][..., 0] == 2)[..., None] & m
-    rep = {"model": a.name, "test_weeks": TEST_WEEKS, "n_test_plays": int(len(te["seq_in"])),
+    rep = {"model": a.name, "test_weeks": TEST_WEEKS, "n_test_plays": len(te["seq_in"]),
            "n_test_points": int(m.sum()),
            "rmse": {"ghostnet": rmse(mean, tgt, m), "constant_velocity": rmse(cv, tgt, m),
                     "kinematic_receiver_to_ball": rmse(kin, tgt, m)},

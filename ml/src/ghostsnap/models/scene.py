@@ -14,8 +14,8 @@ from __future__ import annotations
 import math
 
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
+from torch import nn
 
 from ghostsnap.config import FLOW_SIGMA, N_MAX, POSITIONS, ROLES, T_IN, T_OUT_MAX
 from ghostsnap.data.featurize import N_GLOBAL, N_HIST, N_STATIC

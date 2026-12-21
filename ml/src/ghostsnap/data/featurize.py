@@ -10,7 +10,16 @@ from __future__ import annotations
 import torch
 
 from ghostsnap.config import (
-    ACC_SCALE, FIELD_Y, L_IN, LOS_SCALE, MAX_SHIFT, NFO_SCALE, POS_SCALE, T_IN, T_OUT_MAX, VEL_SCALE,
+    ACC_SCALE,
+    FIELD_Y,
+    L_IN,
+    LOS_SCALE,
+    MAX_SHIFT,
+    NFO_SCALE,
+    POS_SCALE,
+    T_IN,
+    T_OUT_MAX,
+    VEL_SCALE,
 )
 
 N_HIST = 11

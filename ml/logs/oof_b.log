@@ -1,0 +1,18 @@
+device=mps train=9595 val=4513 cv_baseline_val=1.5807
+params=3.47M
+ep   0 loss 16.0780 val_rmse(ema,tta) 1.9544 raw 1.4535 (0.5m)
+ep   1 loss 9.0069 val_rmse(ema,tta) 1.8522 raw nan (1.0m)
+ep   2 loss 6.0868 val_rmse(ema,tta) 1.7066 raw nan (1.5m)
+ep   3 loss 5.1353 val_rmse(ema,tta) 1.5714 raw 0.9595 (2.0m)
+ep   4 loss 4.6662 val_rmse(ema,tta) 1.4662 raw nan (2.4m)
+ep   5 loss 4.2958 val_rmse(ema,tta) 1.3837 raw nan (2.8m)
+ep   6 loss 3.9293 val_rmse(ema,tta) 1.3139 raw 0.8756 (3.3m)
+ep   7 loss 3.7091 val_rmse(ema,tta) 1.2463 raw nan (3.8m)
+ep   8 loss 3.5005 val_rmse(ema,tta) 1.1762 raw nan (4.2m)
+ep   9 loss 3.3147 val_rmse(ema,tta) 1.1077 raw 0.8311 (4.7m)
+ep  10 loss 3.2319 val_rmse(ema,tta) 1.0460 raw nan (5.1m)
+ep  11 loss 3.0297 val_rmse(ema,tta) 0.9931 raw nan (5.5m)
+ep  12 loss 2.8834 val_rmse(ema,tta) 0.9497 raw 0.8171 (6.0m)
+ep  13 loss 2.8644 val_rmse(ema,tta) 0.9133 raw nan (6.4m)
+ep  14 loss 2.8000 val_rmse(ema,tta) 0.8831 raw nan (6.9m)
+ep  15 loss 2.6932 val_rmse(ema,tta) 0.8562 raw 0.7586 (7.4m)

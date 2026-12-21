@@ -21,8 +21,8 @@ def parse_height(h: pl.Expr) -> pl.Expr:
 
 def normalize_input(df: pl.DataFrame) -> pl.DataFrame:
     left = pl.col("play_direction") == "left"
-    flip = lambda c, size: pl.when(left).then(size - pl.col(c)).otherwise(pl.col(c))  # noqa: E731
-    rot = lambda c: pl.when(left).then((pl.col(c).fill_null(0) + 180) % 360).otherwise(pl.col(c).fill_null(0))  # noqa: E731
+    flip = lambda c, size: pl.when(left).then(size - pl.col(c)).otherwise(pl.col(c))
+    rot = lambda c: pl.when(left).then((pl.col(c).fill_null(0) + 180) % 360).otherwise(pl.col(c).fill_null(0))
     out = df.with_columns(
         flip("x", FIELD_X).alias("x"),
         flip("y", FIELD_Y).alias("y"),

@@ -14,9 +14,16 @@ import json
 import numpy as np
 import polars as pl
 import torch
-import torch.nn as nn
+from torch import nn
 
-from ghostsnap.config import ARTIFACTS, FIELD_Y, PARQUET, TEST_WEEKS, TRAIN_WEEKS, VAL_WEEKS
+from ghostsnap.config import (
+    ARTIFACTS,
+    FIELD_Y,
+    PARQUET,
+    TEST_WEEKS,
+    TRAIN_WEEKS,
+    VAL_WEEKS,
+)
 from ghostsnap.data.build import load_weeks
 
 ROLE_TARGET = 2  # ROLE_IDX value from tensorize

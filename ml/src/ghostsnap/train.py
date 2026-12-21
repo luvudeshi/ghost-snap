@@ -18,7 +18,13 @@ from torch.optim.swa_utils import AveragedModel, get_ema_multi_avg_fn
 
 from ghostsnap.config import ARTIFACTS, TRAIN_WEEKS, VAL_WEEKS
 from ghostsnap.data.build import load_weeks
-from ghostsnap.data.featurize import MODEL_KEYS, featurize, mirror_raw, sample_shift, to_torch
+from ghostsnap.data.featurize import (
+    MODEL_KEYS,
+    featurize,
+    mirror_raw,
+    sample_shift,
+    to_torch,
+)
 from ghostsnap.models.scene import GhostNet, det_loss, nll_loss
 
 IN_KEYS = MODEL_KEYS  # backwards-compatible name used by export/eval

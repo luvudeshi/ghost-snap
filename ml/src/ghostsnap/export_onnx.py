@@ -17,7 +17,7 @@ import json
 import numpy as np
 import onnxruntime as ort
 import torch
-import torch.nn as nn
+from torch import nn
 
 from ghostsnap.config import ARTIFACTS, T_OUT_MAX
 from ghostsnap.data.build import load_weeks
