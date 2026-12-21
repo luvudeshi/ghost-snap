@@ -1,19 +1,22 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { loadIndex } from '../data/loadPlay'
+import type { PlayIndexEntry } from '../data/types'
 import { type CogReport, fmt, int, isNum, metricName, signed, useModelJson } from '../data/reports'
-import { type RankedRow, type SortDir, type SortKey, Z95, filterRows, interval, intervalDomain, intervalSide, rankRows, reliabilityWord, sortRows, topBottom } from '../lib/leaderboard'
+import { FORWARD_TEST_QUESTION, forwardTestSummary } from '../lib/evidence'
+import { type RankedRow, type SortDir, type SortKey, Z95, filterRows, interval, intervalDomain, intervalSide, playsByDefender, rankRows, reliabilityWord, sortRows, topBottom } from '../lib/leaderboard'
 import { C } from '../ui/charts/chartKit'
 import { IntervalBar, Legend } from '../ui/charts/Charts'
 
 type View = 'all' | 'top' | 'bottom'
 
-const COLS: Array<{ key: SortKey; label: string; num?: boolean; title?: string }> = [
+const COLS: Array<{ key: SortKey; label: string; num?: boolean; title?: string; cls?: string }> = [
   { key: 'rank', label: '#', num: true },
   { key: 'player_name', label: 'Defender' },
-  { key: 'player_position', label: 'Pos' },
-  { key: 'team', label: 'Team' },
-  { key: 'n', label: 'Plays', num: true, title: 'Targeted plays in the sample' },
-  { key: 'raw', label: 'Raw', num: true, title: 'Unshrunk mean COG (yards)' },
+  { key: 'player_position', label: 'Pos', cls: 'col-pos' },
+  { key: 'team', label: 'Team', cls: 'col-team' },
+  { key: 'n', label: 'Plays', num: true, title: 'Targeted plays in the sample', cls: 'col-n' },
+  { key: 'raw', label: 'Raw', num: true, title: 'Unshrunk mean COG (yards)', cls: 'col-raw' },
   { key: 'cog_shrunk', label: 'COG', num: true, title: 'Shrunk COG (yards)' },
 ]
 
@@ -26,6 +29,20 @@ export default function GhostsPage() {
   const [query, setQuery] = useState('')
   const [view, setView] = useState<View>('all')
   const [sort, setSort] = useState<{ key: SortKey; dir: SortDir }>({ key: 'rank', dir: 'asc' })
+  const [index, setIndex] = useState<PlayIndexEntry[]>([])
+  useEffect(() => {
+    let live = true
+    loadIndex()
+      .then((ix) => live && setIndex(ix))
+      .catch(() => undefined) // the film column simply stays hidden
+    return () => {
+      live = false
+    }
+  }, [])
+  const film = useMemo(() => playsByDefender(index), [index])
+  const hasFilm = film.size > 0
+  const nCols = COLS.length + 1 + (hasFilm ? 1 : 0)
+  const narrow = useNarrow(640)
 
   const positions = useMemo(() => [...new Set(all.map((r) => r.player_position))].sort(), [all])
   const teams = useMemo(() => [...new Set(all.map((r) => r.team))].sort(), [all])
@@ -135,7 +152,7 @@ export default function GhostsPage() {
               <thead>
                 <tr>
                   {COLS.map((c) => (
-                    <th key={c.key} className={c.num ? 'num' : ''} aria-sort={view === 'all' && sort.key === c.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'} title={c.title}>
+                    <th key={c.key} className={`${c.num ? 'num' : ''} ${c.cls ?? ''}`} aria-sort={view === 'all' && sort.key === c.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'} title={c.title}>
                       <button onClick={() => onSort(c.key)}>
                         {c.label}
                         <span className="sort-ind">{view === 'all' && sort.key === c.key ? (sort.dir === 'asc' ? '▲' : '▼') : ''}</span>
@@ -144,27 +161,29 @@ export default function GhostsPage() {
                   ))}
                   <th title={`Shrunk COG ± ${Z95}·se, on a common scale; the vertical line is zero (the ghost)`}>
                     <button onClick={() => onSort('se')}>
-                      95% interval
+                      <span className="long">95% interval</span>
+                      <span className="short">95% int.</span>
                       <span className="sort-ind">{view === 'all' && sort.key === 'se' ? (sort.dir === 'asc' ? '▲' : '▼') : ''}</span>
                     </button>
                   </th>
+                  {hasFilm && <th title="Exported plays in Theater where this defender was on the field">Film</th>}
                 </tr>
               </thead>
               <tbody>
                 {lb.loading &&
                   Array.from({ length: 8 }, (_, i) => (
                     <tr key={i}>
-                      <td colSpan={COLS.length + 1}>
+                      <td colSpan={nCols}>
                         <div className="skeleton" style={{ width: `${55 + ((i * 17) % 40)}%` }} />
                       </td>
                     </tr>
                   ))}
                 {shown.map((row) => (
-                  <Row key={row.nfl_id} row={row} domain={domain} />
+                  <Row key={row.nfl_id} row={row} domain={domain} barW={narrow ? 72 : 170} plays={hasFilm ? (film.get(row.nfl_id) ?? []) : undefined} />
                 ))}
                 {!lb.loading && !shown.length && (
                   <tr>
-                    <td colSpan={COLS.length + 1} className="empty">
+                    <td colSpan={nCols} className="empty">
                       No defenders match these filters.
                     </td>
                   </tr>
@@ -183,27 +202,45 @@ export default function GhostsPage() {
   )
 }
 
-function Row({ row, domain }: { row: RankedRow; domain: [number, number] }) {
+function Row({ row, domain, plays, barW }: { row: RankedRow; domain: [number, number]; plays?: string[]; barW: number }) {
   const [lo, hi] = interval(row)
   return (
     <tr>
       <td className="num dim">{row.rank}</td>
-      <td className="name">{row.player_name}</td>
-      <td>
+      <td className="name">
+        {row.player_name}
+        <small className="name-sub">
+          {row.player_position} · {row.team} · {row.n} plays
+        </small>
+      </td>
+      <td className="col-pos">
         <span className="chip">{row.player_position}</span>
       </td>
-      <td className="dim">{row.team}</td>
-      <td className="num">{row.n}</td>
-      <td className="num dim">{signed(row.raw)}</td>
+      <td className="dim col-team">{row.team}</td>
+      <td className="num col-n">{row.n}</td>
+      <td className="num dim col-raw">{signed(row.raw)}</td>
       <td className="num strong">{signed(row.cog_shrunk)}</td>
       <td title={`${signed(lo)} to ${signed(hi)} yd`}>
         <div className="interval-cell">
-          <IntervalBar value={row.cog_shrunk} lo={lo} hi={hi} domain={domain} side={intervalSide(row)} />
-          <span className="dim">
+          <IntervalBar value={row.cog_shrunk} lo={lo} hi={hi} domain={domain} side={intervalSide(row)} width={barW} />
+          <span className="dim interval-text">
             {signed(lo)} to {signed(hi)}
           </span>
         </div>
       </td>
+      {plays && (
+        <td className="film">
+          {plays.length ? (
+            <Link className="film-link" to={`/theater/${plays[0]}?defender=${row.nfl_id}`} title={`Watch ${row.player_name} in ${plays.length} exported play${plays.length === 1 ? '' : 's'}`}>
+              ▶ {plays.length}
+            </Link>
+          ) : (
+            <span className="dim" title="No exported plays with this defender">
+              —
+            </span>
+          )}
+        </td>
+      )}
     </tr>
   )
 }
@@ -218,23 +255,50 @@ function Tile({ k, v, sub, tone }: { k: string; v: string; sub?: string; tone?: 
   )
 }
 
-/** Renders whatever the forward test reports (it may not have run yet). */
+/** Forward test: does early-season COG predict completions allowed later? Renders whatever keys exist. */
 function ForwardTest({ ft }: { ft: Record<string, unknown> }) {
-  const entries = Object.entries(ft)
-  const n = ft.n_players
-  if (isNum(n) && n === 0 && entries.length === 1)
-    return <div className="callout">Forward test (does a first-half rank predict the second half?) has not been run yet: 0 players qualify in the current export.</div>
+  const s = forwardTestSummary(ft)
+  if (!s.ran)
+    return (
+      <div className="callout">
+        <b>Forward test: not run yet.</b> {FORWARD_TEST_QUESTION} A negative correlation would mean defenders who beat their ghost early really do allow fewer completions later.
+        {isNum(s.n) && ` ${int(s.n)} players qualify in the current export.`}
+      </div>
+    )
+  const verdict =
+    s.direction === 'expected'
+      ? 'Defenders with higher early COG allowed fewer completions later, the direction a real skill would show.'
+      : s.direction === 'flat'
+        ? 'Early COG showed essentially no relationship with completions allowed later.'
+        : 'Defenders with higher early COG allowed more completions later, so this test does not support COG as a skill yet.'
   return (
-    <div className="glass card kv-card">
-      <span className="eyebrow">Forward test</span>
-      <dl className="kv">
-        {entries.map(([k, v]) => (
-          <div key={k}>
-            <dt>{metricName(k)}</dt>
-            <dd>{isNum(v) ? (Number.isInteger(v) ? int(v) : fmt(v, 3)) : typeof v === 'string' ? v : JSON.stringify(v)}</dd>
-          </div>
-        ))}
-      </dl>
+    <div className={`callout ${s.direction === 'expected' ? '' : 'warn'}`}>
+      <b>Forward test.</b> {FORWARD_TEST_QUESTION} Correlation r = <b>{signed(s.r, 2)}</b>
+      {isNum(s.n) ? ` across ${int(s.n)} players` : ''} (negative is good). {verdict}
+      {s.extras.length > 0 && (
+        <dl className="kv">
+          {s.extras.map(([k, v]) => (
+            <div key={k}>
+              <dt>{metricName(k)}</dt>
+              <dd>{isNum(v) ? (Number.isInteger(v) ? int(v) : fmt(v, 3)) : typeof v === 'string' ? v : JSON.stringify(v)}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </div>
   )
+}
+
+/** True while the viewport is at most `px` wide. */
+function useNarrow(px: number): boolean {
+  const q = `(max-width: ${px}px)`
+  const [m, setM] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(q)
+    const on = () => setM(mq.matches)
+    on()
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [q])
+  return m
 }

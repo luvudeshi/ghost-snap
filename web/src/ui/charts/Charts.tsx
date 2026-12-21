@@ -17,9 +17,11 @@ export interface BarRow {
 export function HBars({ rows, unit = '', digits = 2, label }: { rows: BarRow[]; unit?: string; digits?: number; label: string }) {
   const [ref, w] = useWidth<HTMLDivElement>()
   const { box, tip, show, hide } = useTip()
-  const labelW = Math.min(180, w * 0.36)
-  const valueW = 64
-  const rowH = 34
+  // Narrow screens: label above each bar instead of beside it.
+  const stacked = w < 440
+  const labelW = stacked ? 0 : Math.min(180, w * 0.36)
+  const valueW = 72
+  const rowH = stacked ? 44 : 34
   const barH = 14
   const max = Math.max(...rows.map((r) => r.value), 1e-9)
   const sx = (v: number) => ((w - labelW - valueW) * v) / max
@@ -29,7 +31,7 @@ export function HBars({ rows, unit = '', digits = 2, label }: { rows: BarRow[]; 
       <div ref={box} className="chart-box">
         <svg width={w} height={h} role="img" aria-label={label}>
           {rows.map((r, i) => {
-            const y = i * rowH + (rowH - barH) / 2
+            const y = stacked ? i * rowH + 22 : i * rowH + (rowH - barH) / 2
             const bw = Math.max(sx(r.value), 2)
             const body = (
               <>
@@ -44,9 +46,15 @@ export function HBars({ rows, unit = '', digits = 2, label }: { rows: BarRow[]; 
             return (
               <g key={r.key} onPointerMove={(e) => show(e, body)} onPointerLeave={hide} tabIndex={0} onFocus={(e) => show(e, body)} onBlur={hide}>
                 <rect x={0} y={i * rowH} width={w} height={rowH} fill="transparent" />
-                <text x={labelW - 12} y={y + barH / 2} dy="0.35em" textAnchor="end" className="ax-label">
-                  {r.label}
-                </text>
+                {stacked ? (
+                  <text x={0} y={i * rowH + 13} className="ax-label">
+                    {r.label}
+                  </text>
+                ) : (
+                  <text x={labelW - 12} y={y + barH / 2} dy="0.35em" textAnchor="end" className="ax-label">
+                    {r.label}
+                  </text>
+                )}
                 <path d={hBarPath(labelW, y, bw, barH)} fill={r.color} />
                 <text x={labelW + bw + 8} y={y + barH / 2} dy="0.35em" className="val">
                   {f(r.value, digits)}
@@ -55,7 +63,7 @@ export function HBars({ rows, unit = '', digits = 2, label }: { rows: BarRow[]; 
               </g>
             )
           })}
-          <line x1={labelW} x2={labelW} y1={0} y2={h - 4} stroke={C.axis} />
+          {!stacked && <line x1={labelW} x2={labelW} y1={0} y2={h - 4} stroke={C.axis} />}
         </svg>
         <Tip tip={tip} width={w} />
       </div>
@@ -91,7 +99,7 @@ export function GroupedBars({
 }) {
   const [ref, w] = useWidth<HTMLDivElement>()
   const { box, tip, show, hide } = useTip()
-  const m = { l: 44, r: 8, t: 26, b: 44 }
+  const m = { l: w < 440 ? 36 : 44, r: 8, t: 26, b: 44 }
   const h = 260
   const iw = w - m.l - m.r
   const ih = h - m.t - m.b
@@ -168,7 +176,7 @@ export interface CoverageRow {
 export function CoverageChart({ rows, label }: { rows: CoverageRow[]; label: string }) {
   const [ref, w] = useWidth<HTMLDivElement>()
   const { box, tip, show, hide } = useTip()
-  const m = { l: 44, r: 72, t: 12, b: 44 }
+  const m = { l: 40, r: w < 440 ? 58 : 72, t: 12, b: 44 }
   const h = 280
   const iw = w - m.l - m.r
   const ih = h - m.t - m.b
@@ -194,7 +202,7 @@ export function CoverageChart({ rows, label }: { rows: CoverageRow[]; label: str
             <g key={n}>
               <line x1={m.l} x2={m.l + iw} y1={sy(n)} y2={sy(n)} stroke={C.dim} strokeDasharray="5 5" />
               <text x={m.l + iw + 8} y={sy(n)} dy="0.35em" className="tick strong">
-                {Math.round(n * 100)}% target
+                {Math.round(n * 100)}%{w < 440 ? '' : ' target'}
               </text>
             </g>
           ))}
@@ -334,15 +342,23 @@ export function NumberLine({ points, unit, label }: { points: LinePoint[]; unit:
   const hi = Math.max(...vals) + span * 0.12
   const sx = (v: number) => m.l + ((w - m.l - m.r) * (v - lo)) / (hi - lo)
   // Stagger labels that would collide.
+  const anchor = (x: number): 'start' | 'middle' | 'end' => (x < 70 ? 'start' : x > w - 70 ? 'end' : 'middle')
   const sorted = [...points].sort((a, b) => a.value - b.value)
   const lane = new Map<string, number>()
-  let lastX = -Infinity
+  // Estimated label extents (11.5px text ≈ 6.4px per character).
+  const extent = (p: LinePoint): [number, number] => {
+    const x = sx(p.value)
+    const tw = `${p.label} · ${f(p.value, 3)}`.length * 6.4
+    const a = anchor(x)
+    return a === 'start' ? [x, x + tw] : a === 'end' ? [x - tw, x] : [x - tw / 2, x + tw / 2]
+  }
+  let lastEnd = -Infinity
   let lastLane = 0
   for (const p of sorted.filter((p) => !p.ours)) {
-    const x = sx(p.value)
-    const l = x - lastX < 120 ? (lastLane + 1) % 2 : 0
+    const [l0, l1] = extent(p)
+    const l = l0 < lastEnd + 8 ? (lastLane + 1) % 2 : 0
     lane.set(p.key, l)
-    lastX = x
+    lastEnd = l === 0 || l0 >= lastEnd ? l1 : Math.max(lastEnd, l1)
     lastLane = l
   }
   return (
@@ -384,7 +400,7 @@ export function NumberLine({ points, unit, label }: { points: LinePoint[]; unit:
                 <g key={p.key} {...ev}>
                   <circle cx={x} cy={axisY} r={8} fill={C.model} stroke={C.surface} strokeWidth={2} />
                   <circle cx={x} cy={axisY} r={16} fill="transparent" />
-                  <text x={x} y={axisY + 40} textAnchor="middle" className="val">
+                  <text x={anchor(x) === 'end' ? x + 8 : anchor(x) === 'start' ? x - 8 : x} y={axisY + 40} textAnchor={anchor(x)} className="val">
                     {p.label} · {f(p.value, 3)}
                   </text>
                 </g>
@@ -395,7 +411,7 @@ export function NumberLine({ points, unit, label }: { points: LinePoint[]; unit:
                 <line x1={x} x2={x} y1={ly + 4} y2={axisY - 6} stroke={C.dim} />
                 <rect x={x - 5} y={axisY - 5} width={10} height={10} transform={`rotate(45 ${x} ${axisY})`} fill={C.ink} stroke={C.surface} strokeWidth={2} />
                 <rect x={x - 14} y={ly - 14} width={28} height={axisY - ly + 20} fill="transparent" />
-                <text x={x} y={ly} textAnchor="middle" className="tick strong">
+                <text x={x} y={ly} textAnchor={anchor(x)} className="tick strong">
                   {p.label} · {f(p.value, 3)}
                 </text>
               </g>

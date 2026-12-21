@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 // docs/method.md is the single source for the limitations list (bundled at build time).
 import methodMd from '../content/method.md?raw'
 import { type CogReport, type KaggleReport, type OutcomeReport, type Report, fmt, int, isNum, metricName, pct, signed, useModelJson } from '../data/reports'
+import { FORWARD_TEST_QUESTION, forwardTestSummary, latestSubmission, modelMatches } from '../lib/evidence'
 import { inlineSpans, sectionBullets } from '../lib/markdown'
 import { reliabilityWord } from '../lib/leaderboard'
 import { C } from '../ui/charts/chartKit'
@@ -122,14 +123,15 @@ function Inline({ s }: { s: string }) {
 
 function KaggleSection({ k, reportModel }: { k: KaggleReport; reportModel?: string }) {
   const ref = k.leaderboard_reference ?? {}
-  const subs = (k.submissions ?? []).filter((s) => isNum(s.private_rmse))
-  const best = subs.reduce<(typeof subs)[number] | undefined>((b, s) => (!b || s.private_rmse! < b.private_rmse! ? s : b), undefined)
+  const { latest, previous } = latestSubmission(k.submissions)
+  const reportScored = (k.submissions ?? []).some((s) => isNum(s.private_rmse) && modelMatches(s.model, reportModel))
   const pts: LinePoint[] = []
   if (isNum(ref.first_place)) pts.push({ key: 'first', label: '#1', value: ref.first_place, note: 'Winning private-leaderboard score' })
   if (isNum(ref.fiftieth_place_approx)) pts.push({ key: 'fifty', label: '#50 (approx.)', value: ref.fiftieth_place_approx, note: 'Approximate 50th-place private score' })
-  if (best) pts.push({ key: 'ours', label: 'Ghost Snap', value: best.private_rmse!, ours: true, note: `${best.model ?? 'submission'}${best.date ? ` · ${best.date}` : ''}` })
+  if (latest) pts.push({ key: 'ours', label: 'Ghost Snap', value: latest.private_rmse!, ours: true, note: `${latest.model ?? 'submission'}${latest.date ? ` · ${latest.date}` : ''}` })
   if (!pts.length) return null
-  const gap50 = best && isNum(ref.fiftieth_place_approx) ? best.private_rmse! - ref.fiftieth_place_approx : undefined
+  const gap50 = latest && isNum(ref.fiftieth_place_approx) ? latest.private_rmse! - ref.fiftieth_place_approx : undefined
+  const delta = latest && previous ? latest.private_rmse! - previous.private_rmse! : undefined
   return (
     <Section
       eyebrow="External benchmark"
@@ -146,16 +148,20 @@ function KaggleSection({ k, reportModel }: { k: KaggleReport; reportModel?: stri
         title="Private leaderboard RMSE (yards)"
         note={
           <>
-            {best && (
+            {latest && (
               <>
-                Our best scored submission: <b>{fmt(best.private_rmse, 4)}</b>
-                {best.model ? ` (${best.model})` : ''}.{' '}
+                Latest scored submission: <b>{fmt(latest.private_rmse, 4)}</b>
+                {latest.model ? ` (${latest.model})` : ''}.{' '}
+              </>
+            )}
+            {previous && isNum(delta) && (
+              <>
+                {delta < 0 ? 'Down' : delta > 0 ? 'Up' : 'Unchanged'} from {fmt(previous.private_rmse, 4)}
+                {previous.model ? ` (${previous.model})` : ''}.{' '}
               </>
             )}
             {isNum(gap50) && gap50 > 0 && <>That is {fmt(gap50, 3)} yd behind the approximate 50th place; this is a single model without ensembling. </>}
-            {best?.model && reportModel && !best.model.toLowerCase().startsWith(reportModel.toLowerCase()) && (
-              <>The held-out numbers below come from the newer “{reportModel}” model, which has not been resubmitted yet. </>
-            )}
+            {latest && reportModel && !reportScored && <>The held-out numbers below come from the “{reportModel}” model, which has not been scored on Kaggle yet. </>}
             {k.url && (
               <a href={k.url} target="_blank" rel="noreferrer">
                 Competition page ↗
@@ -397,6 +403,7 @@ function CounterfactualSection({ cf }: { cf: NonNullable<Report['counterfactual'
 
 function CogSection({ c }: { c: CogReport }) {
   const sb = c.split_half?.spearman_brown
+  const ft = forwardTestSummary(c.forward_test)
   return (
     <Section
       eyebrow="Leaderboard reliability"
@@ -412,7 +419,12 @@ function CogSection({ c }: { c: CogReport }) {
         <Tile k="Half-to-half correlation" v={fmt(c.split_half?.r_half, 2)} />
         <Tile k="Full-sample reliability" v={fmt(sb, 2)} sub={isNum(sb) ? `Spearman–Brown · ${reliabilityWord(sb)}` : undefined} tone={isNum(sb) && sb < 0.5 ? 'warn' : 'good'} />
         <Tile k="Shrinkage prior" v={isNum(c.prior?.prior_plays_equiv) ? `${fmt(c.prior?.prior_plays_equiv, 0)} plays` : '—'} sub="of league-average evidence added to each player" />
-        <Tile k="Forward test" v={isNum(c.forward_test?.n_players) && c.forward_test?.n_players === 0 ? 'Not run yet' : `${int(c.forward_test?.n_players as number)} players`} />
+        <Tile
+          k="Forward test"
+          v={ft.ran ? `r = ${signed(ft.r, 2)}` : 'Not run yet'}
+          sub={ft.ran ? `${int(ft.n)} players · early COG vs later completions allowed (negative = good)` : 'early COG vs later completions allowed'}
+          tone={ft.ran ? (ft.direction === 'expected' ? 'good' : 'warn') : undefined}
+        />
       </div>
       <p className="body">
         {isNum(sb) && sb < 0.5
@@ -434,10 +446,15 @@ function Weaknesses({ r, c, k }: { r?: Report; c?: CogReport; k?: KaggleReport }
     items.push(<>Sampled paths can move faster than any real player ({fmt(p.sample_speed_p99, 1)} vs {fmt(p.real_speed_p99, 1)} yd/s at the 99th percentile).</>)
   const sb = c?.split_half?.spearman_brown
   if (isNum(sb) && sb < 0.5) items.push(<>Closing Over Ghost has low split-half reliability ({fmt(sb, 2)}), so individual ranks are uncertain.</>)
-  if (isNum(c?.forward_test?.n_players) && c?.forward_test?.n_players === 0) items.push(<>The forward (first-half → second-half) test of COG has not been run yet.</>)
-  const best = Math.min(...(k?.submissions ?? []).map((s) => s.private_rmse).filter(isNum))
+  if (c) {
+    const ft = forwardTestSummary(c.forward_test)
+    if (!ft.ran) items.push(<>The forward test of COG has not been run yet. {FORWARD_TEST_QUESTION}</>)
+    else if (ft.direction !== 'expected')
+      items.push(<>In the forward test, early-season COG did not predict fewer completions allowed later (r = {signed(ft.r, 2)} across {int(ft.n)} players).</>)
+  }
+  const latest = latestSubmission(k?.submissions).latest?.private_rmse
   const fifty = k?.leaderboard_reference?.fiftieth_place_approx
-  if (Number.isFinite(best) && isNum(fifty) && best > fifty) items.push(<>On the Kaggle benchmark the model is behind the top 50 ({fmt(best, 3)} vs about {fmt(fifty, 3)} RMSE).</>)
+  if (isNum(latest) && isNum(fifty) && latest > fifty) items.push(<>On the Kaggle benchmark the model is behind the top 50 ({fmt(latest, 3)} vs about {fmt(fifty, 3)} RMSE).</>)
   if (r && r.model !== 'final') items.push(<>These are interim results{r.model ? ` (model “${r.model}”)` : ''} and will change as training finishes.</>)
   if (!items.length) return null
   return (

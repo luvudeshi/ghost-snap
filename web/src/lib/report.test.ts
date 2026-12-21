@@ -65,3 +65,50 @@ describe('markdown', () => {
     ])
   })
 })
+
+import { forwardTestSummary, latestSubmission, modelMatches } from './evidence'
+
+describe('evidence helpers', () => {
+  it('picks the latest scored submission', () => {
+    const subs = [
+      { model: 'draft (x)', private_rmse: 0.72, date: '2026-12-20' },
+      { model: 'main (y)', private_rmse: 0.6, date: '2026-12-21' },
+      { model: 'pending', date: '2026-12-22' },
+    ]
+    expect(latestSubmission(subs).latest?.model).toBe('main (y)')
+    expect(latestSubmission(subs).previous?.model).toBe('draft (x)')
+    expect(latestSubmission([{ model: 'a', private_rmse: 1 }, { model: 'b', private_rmse: 2 }]).latest?.model).toBe('b')
+    expect(latestSubmission(undefined).latest).toBeUndefined()
+  })
+  it('matches model labels to the report model', () => {
+    expect(modelMatches('main (single model, trained on weeks 1-14)', 'main')).toBe(true)
+    expect(modelMatches('Main', 'main')).toBe(true)
+    expect(modelMatches('draft (single model)', 'main')).toBe(false)
+    expect(modelMatches('mainline', 'main')).toBe(false)
+    expect(modelMatches(undefined, 'main')).toBe(false)
+  })
+  it('summarises the forward test', () => {
+    expect(forwardTestSummary({ n_players: 0 }).ran).toBe(false)
+    expect(forwardTestSummary(undefined).ran).toBe(false)
+    const s = forwardTestSummary({ n_players: 80, r: -0.21, p: 0.06 })
+    expect(s).toMatchObject({ ran: true, n: 80, r: -0.21, direction: 'expected' })
+    expect(s.extras).toEqual([['p', 0.06]])
+    expect(forwardTestSummary({ n_players: 80, r: 0.2 }).direction).toBe('opposite')
+    expect(forwardTestSummary({ n_players: 80, r: 0.01 }).direction).toBe('flat')
+  })
+})
+
+import { playsByDefender } from './leaderboard'
+
+describe('playsByDefender', () => {
+  it('indexes plays by defender id and skips entries without ids', () => {
+    const m = playsByDefender([
+      { id: 'a', defender_ids: [1, 2] },
+      { id: 'b' },
+      { id: 'c', defender_ids: [2, 'x'] },
+    ])
+    expect(m.get(1)).toEqual(['a'])
+    expect(m.get(2)).toEqual(['a', 'c'])
+    expect(m.size).toBe(2)
+  })
+})

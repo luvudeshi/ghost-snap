@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useShallow } from 'zustand/react/shallow'
 import type { PlayIndexEntry } from '../data/types'
 import { loadIndex, loadPlay } from '../data/loadPlay'
@@ -42,6 +42,9 @@ const LAYERS: Array<{ key: LayerKey; label: string; hint: string }> = [
 export default function TheaterPage() {
   const { playId } = useParams()
   const navigate = useNavigate()
+  // ?defender=<nfl_id> (from the Ghost Leaderboard) limits the picker to that defender's plays.
+  const [search] = useSearchParams()
+  const defender = Number(search.get('defender')) || null
   const [index, setIndex] = useState<PlayIndexEntry[]>([])
   const [error, setError] = useState<string | null>(null)
   const play = usePlayback((s) => s.play)
@@ -58,9 +61,12 @@ export default function TheaterPage() {
       .catch((e: Error) => setError(e.message))
   }, [])
 
+  const shown = useMemo(() => (defender ? index.filter((e) => e.defender_ids?.includes(defender)) : index), [index, defender])
+  const firstShown = shown[0]?.id
+
   // Load the requested play (or the first one) whenever the route changes.
   useEffect(() => {
-    const id = playId ?? usePlayback.getState().playId ?? index[0]?.id
+    const id = playId ?? (defender ? firstShown : undefined) ?? usePlayback.getState().playId ?? index[0]?.id
     if (!id || id === usePlayback.getState().playId) return
     let live = true
     loadPlay(id)
@@ -69,7 +75,13 @@ export default function TheaterPage() {
     return () => {
       live = false
     }
-  }, [playId, index])
+  }, [playId, index, defender, firstShown])
+
+  // Coming from the leaderboard: make that defender the POV camera's subject.
+  useEffect(() => {
+    if (defender && play?.players.some((p) => p.nfl_id === defender && p.side === 'D')) usePlayback.getState().setPovId(defender)
+  }, [play, defender])
+  const defenderName = defender ? (play?.players.find((p) => p.nfl_id === defender)?.name ?? `Defender ${defender}`) : null
 
   // Keyboard: space play/pause, arrows step, 1–4 cameras, G/R/C layers.
   useEffect(() => {
@@ -113,7 +125,12 @@ export default function TheaterPage() {
       {play && (
         <div className="overlay">
           <Scorebug meta={play.meta} phase={phase} />
-          <PlayPicker plays={index} current={currentId} onPick={(id) => navigate(`/theater/${id}`)} />
+          <PlayPicker
+            plays={shown}
+            current={currentId}
+            onPick={(id) => navigate(`/theater/${id}${defender ? `?defender=${defender}` : ''}`)}
+            filter={defender ? { label: `${defenderName} · ${shown.length} play${shown.length === 1 ? '' : 's'}`, onClear: () => navigate(`/theater/${currentId ?? ''}`) } : undefined}
+          />
 
           <div className="toolbar">
             <div className="glass panel">

@@ -88,6 +88,21 @@ export function intervalDomain(rows: CogRow[], z = Z95): [number, number] {
   return [lo - pad, hi + pad]
 }
 
+/** Play ids per defender, from the optional `defender_ids` of play-index entries (file order kept). */
+export function playsByDefender(index: Array<{ id: string; defender_ids?: unknown }>): Map<number, string[]> {
+  const m = new Map<number, string[]>()
+  for (const e of index) {
+    if (!Array.isArray(e.defender_ids)) continue
+    for (const d of e.defender_ids) {
+      if (typeof d !== 'number') continue
+      const l = m.get(d)
+      if (l) l.push(e.id)
+      else m.set(d, [e.id])
+    }
+  }
+  return m
+}
+
 /** Plain-language strength of a reliability coefficient. */
 export function reliabilityWord(r: number): 'low' | 'moderate' | 'good' {
   return r < 0.5 ? 'low' : r < 0.7 ? 'moderate' : 'good'

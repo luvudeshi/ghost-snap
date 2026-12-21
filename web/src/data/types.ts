@@ -34,6 +34,8 @@ export interface PlayIndexEntry {
   depth?: number
   /** e.g. "COVER_3_ZONE". */
   coverage?: string
+  /** nfl_ids of the defenders on the field (links the Ghost Leaderboard to Theater). */
+  defender_ids?: number[]
 }
 
 /**

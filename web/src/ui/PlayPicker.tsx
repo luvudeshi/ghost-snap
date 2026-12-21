@@ -3,7 +3,18 @@ import type { PlayIndexEntry } from '../data/types'
 import { prettyEnum, resultLabel } from '../lib/format'
 
 /** Play list with a result filter (uses the optional index extras when present). */
-export function PlayPicker({ plays, current, onPick }: { plays: PlayIndexEntry[]; current: string | null; onPick: (id: string) => void }) {
+export function PlayPicker({
+  plays,
+  current,
+  onPick,
+  filter: outer,
+}: {
+  plays: PlayIndexEntry[]
+  current: string | null
+  onPick: (id: string) => void
+  /** An outside filter (e.g. one defender's plays) with a way to clear it. */
+  filter?: { label: string; onClear: () => void }
+}) {
   const [open, setOpen] = useState(true)
   const [filter, setFilter] = useState<string>('all')
   const shown = plays.filter((p) => filter === 'all' || resultLabel(String(p.pass_result ?? '')).code === filter)
@@ -25,6 +36,15 @@ export function PlayPicker({ plays, current, onPick }: { plays: PlayIndexEntry[]
           </button>
         </div>
       </header>
+      {outer && (
+        <div className="picker-filter">
+          <span className="chip on">{outer.label}</span>
+          <button className="btn" onClick={outer.onClear} aria-label="Show all plays">
+            All plays
+          </button>
+        </div>
+      )}
+      {open && outer && !shown.length && <p className="picker-empty">No exported plays match.</p>}
       {open && (
         <ul>
           {shown.map((p) => (
