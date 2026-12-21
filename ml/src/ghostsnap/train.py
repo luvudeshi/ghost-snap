@@ -19,7 +19,7 @@ from torch.optim.swa_utils import AveragedModel, get_ema_multi_avg_fn
 from ghostsnap.config import ARTIFACTS, TRAIN_WEEKS, VAL_WEEKS
 from ghostsnap.data.build import load_weeks
 from ghostsnap.data.featurize import MODEL_KEYS, featurize, mirror_raw, sample_shift, to_torch
-from ghostsnap.models.scene import GhostNet, nll_loss
+from ghostsnap.models.scene import GhostNet, det_loss, nll_loss
 
 IN_KEYS = MODEL_KEYS  # backwards-compatible name used by export/eval
 
@@ -94,6 +94,7 @@ def main() -> None:
     ap.add_argument("--ema", type=float, default=0.999)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--max-minutes", type=float, default=1e9)
+    ap.add_argument("--loss", choices=["nll", "mse"], default="nll")
     ap.add_argument("--save-last", action="store_true",
                     help="keep final EMA weights (no epoch selection on val) - for out-of-fold models")
     a = ap.parse_args()
@@ -126,7 +127,11 @@ def main() -> None:
             f = featurize(b, sample_shift(b["n_in"], a.shift_p))
             mean, logvar, tok, pf = model(*[f[k] for k in MODEL_KEYS])
             tm = f["tmask"]
-            loss = nll_loss(mean, logvar, f["target"], tm)
+            if a.loss == "nll":
+                loss = nll_loss(mean, logvar, f["target"], tm)
+            else:  # mse on the mean + nll on the variance head only
+                loss = det_loss(mean, f["target"], tm.float()) + 0.1 * nll_loss(
+                    mean.detach(), logvar, f["target"], tm, aux_w=0.0)
             if a.flow_weight > 0:
                 loss = loss + a.flow_weight * model.flow_loss(tok, pf, f["agent_mask"], mean, f["target"],
                                                               tm.float())
@@ -139,8 +144,9 @@ def main() -> None:
             tot += loss.item()
             nb += 1
         val = evaluate(ema.module, va, dev)
-        log.append({"epoch": ep, "loss": tot / nb, "val_rmse": val})
-        print(f"ep {ep:3d} loss {tot / nb:.4f} val_rmse(ema,tta) {val:.4f} "
+        raw = evaluate(model, va, dev, tta=False) if ep % 3 == 0 else float("nan")
+        log.append({"epoch": ep, "loss": tot / nb, "val_rmse": val, "raw_val_rmse": raw})
+        print(f"ep {ep:3d} loss {tot / nb:.4f} val_rmse(ema,tta) {val:.4f} raw {raw:.4f} "
               f"({(time.time() - t0) / 60:.1f}m)", flush=True)
         if val < best or a.save_last:
             best = min(best, val)

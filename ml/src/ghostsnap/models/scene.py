@@ -33,7 +33,7 @@ def sinusoid(t: torch.Tensor, dim: int) -> torch.Tensor:
 def pair_features(hist: torch.Tensor) -> torch.Tensor:
     """[B,N,T,F] -> [B,N,N,N_PAIR] from the last observed frame (scaled units)."""
     last = hist[:, :, -1]
-    p, v = last[..., 0:2], last[..., 2:4]
+    p, v = last[..., 0:2], last[..., 4:6]  # (x_ball, y_ball), (vx, vy)
     dp = p.unsqueeze(2) - p.unsqueeze(1)
     dv = v.unsqueeze(2) - v.unsqueeze(1)
     dist = torch.sqrt((dp ** 2).sum(-1, keepdim=True) + 1e-6)
