@@ -61,7 +61,7 @@ def eb_shrink(df: pl.DataFrame) -> tuple[pl.DataFrame, dict]:
         (pl.col("n") / (pl.col("n") + sigma2 / tau2)).alias("weight"),
     ).with_columns(
         (mu + pl.col("weight") * (pl.col("raw") - mu)).alias("cog_shrunk"),
-        (np.sqrt(sigma2) / pl.col("n").sqrt() * pl.col("weight")).alias("se"),
+        (1.0 / (pl.col("n") / sigma2 + 1.0 / tau2)).sqrt().alias("se"),  # EB posterior SD
     )
     return g, {"sigma2_within": sigma2, "tau2_between": tau2, "league_mean": mu,
                "prior_plays_equiv": sigma2 / tau2}

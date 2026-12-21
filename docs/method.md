@@ -24,6 +24,8 @@ Plays are rotated so the offense moves toward +x (x → 120−x, y → 53.3−y,
 - **Scene transformer** over players with a learned **pairwise geometric attention bias** (relative position, relative velocity, distance, closing speed).
 - **Deterministic head**: displacement for every future frame = learned-fade constant-velocity prior + residual, with a per-frame **log-variance** (heteroscedastic uncertainty).
 - **Flow head**: **conditional flow matching** over the *joint* deviation of all predicted players from the mean → mutually consistent stochastic futures (Heun integration, 8–10 steps).
+- **Smooth sample projection**: each sampled deviation from the mean is projected onto the first 6 sine modes sin((k−½)π(t+1)/T), which are zero at the throw. Raw flow samples carried frame-to-frame jitter (99th-percentile implied speed 28.9 yd/s vs 9.7 yd/s for real players); after projection it is 10.8 yd/s, and sample accuracy improves too (best-of-16 ADE 0.56 → 0.31 yd, mean ADE 0.98 → 0.77 yd on 300 held-out plays). The same projection runs in Python and in the browser (parity-tested).
+- **Decoder ablation**: a Conv1d-over-time decoder that integrates per-frame steps (as in the 1st-place Kaggle solution) trained worse here at every epoch (0.864 vs 0.805 val RMSE at epoch 22), so the per-frame MLP decoder is kept.
 - **Training**: Gaussian NLL + auxiliary velocity/acceleration matching; **frame-shift augmentation** (the cut moves up to 20 frames before the throw so the model also learns to predict the rest of the route); y-mirror augmentation and test-time mirroring; RAdam, one-cycle LR, EMA weights.
 
 ## Uncertainty you can trust
@@ -33,7 +35,7 @@ Displayed uncertainty rings use **adaptive split-conformal prediction**: normali
 At the moment the ball arrives: receiver–ball distance, nearest/second-nearest defender distance to the catch point, defenders within 2/5 yards, closing speed, depth, sideline room, air time → **P(complete), P(interception), E[yards | complete]** (small MLP, temperature-calibrated on validation). The same features are computed from *simulated* arrivals, so edits flow through to completion probability and **ΔEPA** (via the EP table).
 
 ## Closing Over Ghost (COG)
-For each coverage defender on each targeted pass: **COG = ghost distance − real distance** to the catch point at arrival, where the ghost comes from an **out-of-fold** model (three folds by week). Per-defender **empirical-Bayes shrinkage**, standard errors, **split-half reliability** (odd vs even weeks, Spearman-Brown), and a **forward test**: does early-season COG predict late-season completions allowed?
+For each coverage defender on each targeted pass: **COG = ghost distance − real distance** to the catch point at arrival, where the ghost comes from an **out-of-fold** model (three folds by week). Per-defender **empirical-Bayes shrinkage** (normal–normal model; posterior SD √(1/(n/σ² + 1/τ²)) as the standard error), **split-half reliability** (odd vs even weeks, Spearman-Brown), and a **forward test**: does early-season COG predict late-season completions allowed?
 
 ## Counterfactual sanity checks (automated)
 Moving the defender nearest the catch point 2 yards toward it at the throw should, on average, reduce his arrival distance and the completion probability; moving him away should do the opposite. Mirror symmetry and physical plausibility (sample speeds vs real speeds) are also checked. Results are on the Evidence page.

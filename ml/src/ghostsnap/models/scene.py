@@ -83,6 +83,16 @@ class ConvRes(nn.Module):
         return x + self.c2(F.gelu(self.c1(F.gelu(x))))
 
 
+SMOOTH_K = 6
+
+
+def smooth_projection(T: int, K: int = SMOOTH_K, device=None) -> torch.Tensor:
+    """[T,T] projection onto sin((k-1/2)*pi*(t+1)/T), k=1..K (all zero at the throw frame)."""
+    t = torch.arange(T, dtype=torch.float64)
+    B = torch.stack([torch.sin((k - 0.5) * math.pi * (t + 1) / T) for k in range(1, K + 1)], 1)
+    return (B @ torch.linalg.pinv(B)).float().to(device)
+
+
 class GhostNet(nn.Module):
     def __init__(self, d: int = 192, heads: int = 6, layers: int = 5, flow_layers: int = 3,
                  t_out: int = T_OUT_MAX, decoder: str = "mlp", conv_c: int = 64, conv_blocks: int = 4):
@@ -183,8 +193,12 @@ class GhostNet(nn.Module):
         return (((v - (x1 - x0)) ** 2) * m).sum() / m.sum().clamp(min=1)
 
     @torch.no_grad()
-    def sample(self, tokens, pf, agent_mask, mean, n: int = 16, steps: int = 10):
-        """Returns [n,B,N,T,2] displacement samples (Heun integration)."""
+    def sample(self, tokens, pf, agent_mask, mean, n: int = 16, steps: int = 10, smooth: int = SMOOTH_K):
+        """Returns [n,B,N,T,2] displacement samples (Heun integration).
+
+        Deviations from the mean are projected onto the first `smooth` sine modes
+        (zero at the throw), which removes frame-to-frame jitter: sample speeds match
+        real speeds and sample accuracy improves (see docs/method.md)."""
         B, N, T, _ = mean.shape
         out = []
         for _ in range(n):
@@ -196,7 +210,10 @@ class GhostNet(nn.Module):
                 xp = x + dt * v1
                 v2 = self.flow_velocity(tokens, pf, agent_mask, xp, tau + dt)
                 x = x + dt * 0.5 * (v1 + v2)
-            out.append(mean + x.view(B, N, T, 2) * FLOW_SIGMA)
+            dev = x.view(B, N, T, 2) * FLOW_SIGMA
+            if smooth:
+                dev = torch.einsum("ts,bnsc->bntc", smooth_projection(T, smooth, mean.device), dev)
+            out.append(mean + dev)
         return torch.stack(out)
 
 

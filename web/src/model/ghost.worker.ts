@@ -6,6 +6,7 @@
 import * as ort from 'onnxruntime-web/wasm'
 import type { ModelInputs } from './edit'
 import { arrivalFeatures } from './outcome'
+import { smoothDeviations } from './smooth'
 
 export interface SimRequest {
   id: number
@@ -110,6 +111,7 @@ async function simulate(req: SimRequest): Promise<SimResult> {
     for (let j = 0; j < x.length; j++) nx[j] = x[j] + dt * 0.5 * (v1[j] + v2[j])
     x = nx
   }
+  smoothDeviations(x, S, N)
   const Tn = Math.min(req.nfo, T_OUT)
   const absMean: number[][][] = []
   const sigma: number[][] = []

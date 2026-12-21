@@ -42,3 +42,21 @@ describe('EPA parity', () => {
     close(passOutcomeEPA(epTable as unknown as EPTable, dn, tg, yl, pc, pi, g), c.expected, 1e-6)
   })
 })
+
+import { smoothBasis, smoothDeviations } from './smooth'
+import projP from './__fixtures__/smooth_projection.json'
+
+describe('smooth projection parity', () => {
+  it('Q Qᵀ equals the Python projection', () => {
+    const Q = smoothBasis()
+    const P = (projP as number[][]).map((row, t) => row.map((_, u) => Q.reduce((a, q) => a + q[t] * q[u], 0)))
+    close(P, projP, 1e-5)
+  })
+  it('projects a random series like Python', () => {
+    const T = 64
+    const x = new Float32Array(T * 2).map(() => Math.random() - 0.5)
+    const want = Array.from({ length: T }, (_, t) => (projP as number[][])[t].reduce((a, p, u) => a + p * x[u * 2], 0))
+    smoothDeviations(x, 1, 1)
+    close(Array.from({ length: T }, (_, t) => x[t * 2]), want, 1e-4)
+  })
+})
