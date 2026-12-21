@@ -17,6 +17,7 @@ import { PlayPicker } from '../ui/PlayPicker'
 import { QualityToggle } from '../ui/QualityToggle'
 import { type PlayPhase, Scorebug } from '../ui/Scorebug'
 import { Timeline } from '../ui/Timeline'
+import '../ui/hud.css'
 
 const getT = () => usePlayback.getState().t
 const getLayers = () => {
@@ -32,12 +33,24 @@ const getCinematic = () => {
   return s.flying || s.cinematic
 }
 
-const LAYERS: Array<{ key: LayerKey; label: string; hint: string }> = [
-  { key: 'showGhosts', label: 'Ghosts', hint: 'G — model’s league-average defenders' },
-  { key: 'showRibbons', label: 'Ribbons', hint: 'R — trajectory trails' },
-  { key: 'showCloud', label: 'Cloud', hint: 'C — probability cloud from model samples' },
-  { key: 'cinematic', label: 'Cinematic', hint: 'Depth of field on the ball' },
+const LAYERS: Array<{ key: LayerKey; label: string; hint: string; kbd?: string; swatch: string }> = [
+  { key: 'showGhosts', label: 'Ghosts', hint: 'G: the model’s league-average defenders', kbd: 'G', swatch: 'sw-ghost' },
+  { key: 'showRibbons', label: 'Ribbons', hint: 'R: trails of where everyone ran', kbd: 'R', swatch: 'sw-trail' },
+  { key: 'showCloud', label: 'Cloud', hint: 'C: where the model thinks they could be', kbd: 'C', swatch: 'sw-cloud' },
+  { key: 'cinematic', label: 'Cinematic', hint: 'Depth of field on the ball', swatch: 'sw-cine' },
 ]
+
+/** "(:53) (Shotgun) T.Taylor pass short left to W.Robinson to LA 46 for 7 yards (C.Rozeboom)." → the play itself. */
+function headline(desc: string): string {
+  const s = desc
+    .replace(/^(\s*\([^)]*\)\s*)+/, '')
+    .replace(/(\s*\([^)]*\)\s*\.?\s*)+$/, '')
+    .replace(/\.\s*$/, '')
+    .trim()
+  return s || desc
+}
+
+const wideScreen = () => typeof window !== 'undefined' && !!window.matchMedia?.('(min-width: 761px)').matches
 
 export default function TheaterPage() {
   const { playId } = useParams()
@@ -53,7 +66,8 @@ export default function TheaterPage() {
   const povId = usePlayback((s) => s.povId)
   const layers = usePlayback(useShallow((s) => ({ showGhosts: s.showGhosts, showRibbons: s.showRibbons, showCloud: s.showCloud, cinematic: s.cinematic })))
   const showFps = useSettings((s) => s.showFps)
-  const phase = usePlayback((s): PlayPhase => (s.play ? ballAt(s.play, s.t).phase : 'pre'))
+  // Runs on every playback tick but only re-renders when the phase flips; skip the ball maths before the throw.
+  const phase = usePlayback((s): PlayPhase => (!s.play || s.t <= s.play.meta.throw_frame ? 'pre' : ballAt(s.play, s.t).phase))
 
   useEffect(() => {
     loadIndex()
@@ -107,6 +121,9 @@ export default function TheaterPage() {
   }, [])
 
   const defenders = play?.players.filter((p) => p.side === 'D') ?? []
+  const [ctlOpen, setCtlOpen] = useState(wideScreen)
+  const m = play?.meta
+  const gain = m?.yards_gained
 
   return (
     <div className="page">
@@ -122,65 +139,134 @@ export default function TheaterPage() {
 
       {!play && <div className="status-center">{error ? `Could not load plays: ${error}` : 'Loading stadium…'}</div>}
 
-      {play && (
-        <div className="overlay">
-          <Scorebug meta={play.meta} phase={phase} />
-          <PlayPicker
-            plays={shown}
-            current={currentId}
-            onPick={(id) => navigate(`/theater/${id}${defender ? `?defender=${defender}` : ''}`)}
-            filter={defender ? { label: `${defenderName} · ${shown.length} play${shown.length === 1 ? '' : 's'}`, onClear: () => navigate(`/theater/${currentId ?? ''}`) } : undefined}
-          />
+      {play && m && (
+        <div className="overlay hud hud-theater">
+          <div className="hud-bug">
+            <Scorebug meta={m} phase={phase} />
+          </div>
 
-          <div className="toolbar">
-            <div className="glass panel">
-              <div className="seg" role="radiogroup" aria-label="Camera">
-                {CAMERA_MODES.map((c, i) => (
-                  <button key={c.id} role="radio" aria-checked={camera === c.id} title={`${i + 1} — ${c.hint}`} className={camera === c.id ? 'on' : ''} onClick={() => usePlayback.getState().setCamera(c.id)}>
-                    {c.label}
-                  </button>
-                ))}
-              </div>
-              {camera === 'pov' && (
-                <select className="select" value={povId ?? ''} onChange={(e) => usePlayback.getState().setPovId(Number(e.target.value))} aria-label="POV defender">
-                  {defenders.map((d) => (
-                    <option key={d.nfl_id} value={d.nfl_id}>
-                      {d.position} · {d.name}
-                    </option>
+          <div className="hud-list">
+            <PlayPicker
+              plays={shown}
+              current={currentId}
+              onPick={(id) => navigate(`/theater/${id}${defender ? `?defender=${defender}` : ''}`)}
+              filter={
+                defender
+                  ? { label: `${defenderName}: ${shown.length} play${shown.length === 1 ? '' : 's'}`, onClear: () => navigate(`/theater/${currentId ?? ''}`) }
+                  : undefined
+              }
+            />
+          </div>
+
+          <section className={`ctl ${ctlOpen ? 'open' : ''}`} aria-label="View controls">
+            <button className="ctl-toggle" aria-expanded={ctlOpen} aria-controls="ctl-body" onClick={() => setCtlOpen((o) => !o)}>
+              <span>View</span>
+              <svg viewBox="0 0 12 12" aria-hidden="true">
+                <path d="M3 4.5 6 7.5 9 4.5" />
+              </svg>
+            </button>
+            <div className="ctl-body" id="ctl-body">
+              <div className="ctl-group">
+                <span className="ctl-label" id="cam-label">
+                  Camera
+                </span>
+                <div className="seg seg-fill" role="radiogroup" aria-labelledby="cam-label">
+                  {CAMERA_MODES.map((c, i) => (
+                    <button
+                      key={c.id}
+                      role="radio"
+                      aria-checked={camera === c.id}
+                      title={`${i + 1}: ${c.hint}`}
+                      aria-label={c.label}
+                      className={camera === c.id ? 'on' : ''}
+                      onClick={() => usePlayback.getState().setCamera(c.id)}
+                    >
+                      {c.id === 'pov' ? 'POV' : c.label}
+                    </button>
                   ))}
-                </select>
-              )}
-              <div className="row">
-                {LAYERS.map((l) => (
-                  <button key={l.key} className={`btn ${layers[l.key] ? 'on' : ''}`} title={l.hint} aria-pressed={layers[l.key]} onClick={() => usePlayback.getState().toggle(l.key)}>
-                    {l.label}
-                  </button>
-                ))}
+                </div>
+                {camera === 'pov' && (
+                  <select className="select" value={povId ?? ''} onChange={(e) => usePlayback.getState().setPovId(Number(e.target.value))} aria-label="POV defender">
+                    {defenders.map((d) => (
+                      <option key={d.nfl_id} value={d.nfl_id}>
+                        {d.position} {d.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
-              <div className="row">
+              <div className="ctl-group">
+                <span className="ctl-label">Layers</span>
+                <div className="ctl-layers">
+                  {LAYERS.map((l) => (
+                    <button key={l.key} className={`tog ${layers[l.key] ? 'on' : ''}`} title={l.hint} aria-pressed={layers[l.key]} onClick={() => usePlayback.getState().toggle(l.key)}>
+                      <i className={l.swatch} aria-hidden="true" />
+                      <span>{l.label}</span>
+                      {l.kbd && (
+                        <kbd className="kbd" aria-hidden="true">
+                          {l.kbd}
+                        </kbd>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="ctl-group ctl-row">
+                <span className="ctl-label">Quality</span>
                 <QualityToggle />
                 {showFps && <FpsChip />}
               </div>
+              <div className="ctl-group ctl-key">
+                <Legend />
+              </div>
             </div>
-            <Legend />
-          </div>
+          </section>
 
-          <div className="lower-third glass">
-            <span className="eyebrow">
-              Week {play.meta.week ?? '—'} · Game {play.meta.game_id} · Play {play.meta.play_id}
-            </span>
-            <h2>{index.find((p) => p.id === currentId)?.title ?? 'Pass play'}</h2>
-            <p>{play.meta.description}</p>
-            <div className="chips">
-              <span className="chip">Ball on {yardLine(play.meta.los_x)}</span>
-              {play.meta.coverage && <span className="chip">{prettyEnum(play.meta.coverage)}</span>}
-              {play.meta.route && <span className="chip">Route: {prettyEnum(play.meta.route)}</span>}
-              {play.meta.yards_gained !== undefined && <span className="chip">{play.meta.yards_gained} yds</span>}
-              {play.meta.epa !== undefined && <span className="chip">EPA {play.meta.epa >= 0 ? '+' : ''}{play.meta.epa.toFixed(2)}</span>}
+          <section className="l3" aria-label="This play" key={currentId ?? ''}>
+            <div className="l3-tag">{m.week ? `Week ${m.week}` : 'Replay'}</div>
+            <div className="l3-main">
+              <h2 title={m.description}>{headline(m.description)}</h2>
+              <dl className="l3-facts">
+                <div>
+                  <dt>Ball on</dt>
+                  <dd>{yardLine(m.los_x)}</dd>
+                </div>
+                {m.coverage && (
+                  <div>
+                    <dt>Coverage</dt>
+                    <dd>{prettyEnum(m.coverage)}</dd>
+                  </div>
+                )}
+                {m.route && (
+                  <div>
+                    <dt>Route</dt>
+                    <dd>{prettyEnum(m.route)}</dd>
+                  </div>
+                )}
+                {gain !== undefined && (
+                  <div>
+                    <dt>Gain</dt>
+                    <dd>
+                      {gain} yd{Math.abs(gain) === 1 ? '' : 's'}
+                    </dd>
+                  </div>
+                )}
+                {m.epa !== undefined && (
+                  <div>
+                    <dt>EPA</dt>
+                    <dd className={m.epa >= 0 ? 'pos' : 'neg'}>
+                      {m.epa >= 0 ? '+' : '−'}
+                      {Math.abs(m.epa).toFixed(2)}
+                    </dd>
+                  </div>
+                )}
+              </dl>
             </div>
-          </div>
+          </section>
 
-          <Timeline play={play} />
+          <div className="hud-tl">
+            <Timeline play={play} />
+          </div>
         </div>
       )}
     </div>

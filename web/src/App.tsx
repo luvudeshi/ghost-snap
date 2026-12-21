@@ -39,10 +39,10 @@ function AnimatedRoutes() {
   )
 }
 
-/** The data credit floats over the full-screen pages; the Story page prints it at its end instead. */
+/** The data credit floats over the full-screen 3D pages; scrolling pages print it at their end instead. */
 function FooterCredit() {
   const { pathname } = useLocation()
-  if (pathname === '/story' || pathname === '/') return null
+  if (!pathname.startsWith('/theater') && !pathname.startsWith('/what-if')) return null
   return (
     <footer className="footer-credit">
       Data: NFL Big Data Bowl 2026 (NFL Next Gen Stats via Kaggle), CC BY-NC 4.0, non-commercial use. Players: Quaternius Universal Animation Library (CC0). Not affiliated with the NFL.

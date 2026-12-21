@@ -37,3 +37,72 @@ export function inlineSpans(s: string): InlineSpan[] {
   if (last < s.length) out.push({ text: s.slice(last) })
   return out
 }
+
+export type MdBlock =
+  | { kind: 'heading'; level: number; text: string }
+  | { kind: 'para'; text: string }
+  | { kind: 'list'; items: string[] }
+  | { kind: 'table'; head: string[]; rows: string[][] }
+
+const cells = (l: string): string[] =>
+  l
+    .trim()
+    .replace(/^\||\|$/g, '')
+    .split('|')
+    .map((c) => c.trim())
+
+/**
+ * Splits a small Markdown document into headings, paragraphs, bullet lists and
+ * pipe tables (enough for docs/method.md). Inline spans are left for inlineSpans.
+ */
+export function parseBlocks(md: string): MdBlock[] {
+  const lines = md.split(/\r?\n/)
+  const out: MdBlock[] = []
+  let para: string[] = []
+  const flush = () => {
+    if (para.length) out.push({ kind: 'para', text: para.join(' ') })
+    para = []
+  }
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i]
+    const h = /^(#{1,6})\s+(.*)$/.exec(l)
+    if (h) {
+      flush()
+      out.push({ kind: 'heading', level: h[1].length, text: h[2].trim() })
+      continue
+    }
+    if (!l.trim()) {
+      flush()
+      continue
+    }
+    const b = /^\s*[-*+]\s+(.*)$/.exec(l)
+    if (b) {
+      flush()
+      const last = out[out.length - 1]
+      if (last?.kind === 'list' && (lines[i - 1] ?? '').trim()) last.items.push(b[1].trim())
+      else out.push({ kind: 'list', items: [b[1].trim()] })
+      continue
+    }
+    if (/^\s*\|/.test(l)) {
+      flush()
+      const sep = lines[i + 1] ?? ''
+      if (/^\s*\|?\s*:?-{2,}/.test(sep)) {
+        const head = cells(l)
+        const rows: string[][] = []
+        i += 2
+        while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(cells(lines[i++]))
+        i--
+        out.push({ kind: 'table', head, rows })
+        continue
+      }
+    }
+    const last = out[out.length - 1]
+    if (!para.length && last?.kind === 'list' && /^\s{2,}\S/.test(l)) {
+      last.items[last.items.length - 1] += ` ${l.trim()}`
+      continue
+    }
+    para.push(l.trim())
+  }
+  flush()
+  return out
+}

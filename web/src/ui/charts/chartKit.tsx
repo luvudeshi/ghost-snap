@@ -1,22 +1,27 @@
 import { type ReactNode, useCallback, useLayoutEffect, useRef, useState } from 'react'
 
 /**
- * Shared bits for the hand-rolled SVG charts: series colours (validated for
- * the dark surface: lightness band, CVD and contrast all pass), a width hook
- * and a hover tooltip.
+ * Shared bits for the hand-rolled SVG charts. Colours follow DESIGN.md:
+ * cyan is the model and nothing else, dim floodlight is a baseline or
+ * comparison, warm white is a real player, and telestrator yellow is kept for
+ * the single reference line or number a chart is about.
  */
 export const C = {
-  model: '#14a9c4', // GhostNet / our model
-  base: '#e8743a', // baseline / comparison
-  neutral: '#6f7d94',
-  grid: 'rgba(160, 190, 255, 0.12)',
-  axis: 'rgba(160, 190, 255, 0.32)',
-  ink: '#eef3fb',
-  dim: '#9aa7bb',
-  faint: '#7d8aa0',
-  surface: '#0b111d',
-  good: '#58e6a4',
-  bad: '#ff5d73',
+  model: '#5fe9ff', // --ghost: GhostNet / anything the model produced
+  modelSoft: 'rgba(95, 233, 255, 0.22)',
+  base: 'rgba(242, 237, 227, 0.26)', // dim floodlight: baselines
+  baseInk: '#a9b2c0', // value labels for baselines (--ink-dim)
+  real: '#f2ede3', // --ink: real players / observed
+  ref: '#ffd23f', // --tele: the reference that matters
+  neutral: '#67758b', // --ink-faint
+  grid: 'rgba(242, 237, 227, 0.07)',
+  axis: 'rgba(242, 237, 227, 0.3)',
+  ink: '#f2ede3',
+  dim: '#a9b2c0',
+  faint: '#67758b',
+  surface: '#0a1728', // --bg-2, used as a halo around marks
+  good: '#5be3a0',
+  bad: '#ff5a6e',
 }
 
 export function useWidth<T extends HTMLElement>(fallback = 560): [React.RefObject<T | null>, number] {
@@ -97,3 +102,17 @@ export function vBarPath(x: number, yBase: number, w: number, h: number, r = 4):
   const top = yBase - h
   return `M${x},${yBase}V${top + rr}Q${x},${top} ${x + rr},${top}H${x + w - rr}Q${x + w},${top} ${x + w},${top + rr}V${yBase}Z`
 }
+
+/** Pointer + keyboard handlers that show `body` in the chart tooltip. */
+export function tipHandlers(show: ReturnType<typeof useTip>['show'], hide: () => void, body: ReactNode) {
+  return {
+    tabIndex: 0,
+    onPointerMove: (e: React.PointerEvent) => show(e, body),
+    onPointerLeave: hide,
+    onFocus: (e: React.FocusEvent) => show(e, body),
+    onBlur: hide,
+  }
+}
+
+/** Signed number with a real minus sign. */
+export const sgn = (v: number, d = 2): string => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}`

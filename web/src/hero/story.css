@@ -497,12 +497,3 @@
   }
 }
 
-.story-credit {
-  margin-top: 120px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--ink-faint);
-  max-width: 90ch;
-}

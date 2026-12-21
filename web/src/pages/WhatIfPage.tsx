@@ -8,8 +8,9 @@ import { type WhatIfEditEvent, usePlayback, useWhatIf } from '../state/store'
 import { FpsChip } from '../ui/FpsChip'
 import { runWhatIf } from '../model/runWhatIf'
 import { QualityToggle } from '../ui/QualityToggle'
+import '../ui/hud.css'
 import { suggestCloser } from '../lib/story'
-import { type Delta, deltasFromStats, formatPts } from '../lib/whatifDelta'
+import { deltasFromStats, formatPts } from '../lib/whatifDelta'
 import type { PlayIndexEntry } from '../data/types'
 
 const noCinematic = () => false
@@ -106,124 +107,189 @@ export default function WhatIfPage() {
     handleEdit(ev, play)
   }
 
+  const pc = prediction ? metrics.pComplete : undefined
+  const busy = status === 'running'
+  const pcTone = pc ? toneOf(pc.delta * 100, 0.05) : 'idle'
+  const awaiting = nEdits > 0 && !prediction && !busy
+
   return (
     <div className="page">
       <SceneCanvas getCinematic={noCinematic}>{play && <WhatIfLab play={play} mode={mode} view={view} onEdit={(e) => handleEdit(e, play)} />}</SceneCanvas>
       {!play && <div className="status-center">{error ? `Could not load plays: ${error}` : 'Loading…'}</div>}
       {play && (
-        <div className="overlay">
-          <div className="whatif-panel glass">
-            <span className="eyebrow">What-If Lab · frozen at the throw</span>
-            <h2>Move a defender. Re-run the play.</h2>
-            <p>
-              Click a defender (white kit), then drag the gizmo on the turf. <span className="kbd">W</span> move · <span className="kbd">E</span> rotate · <span className="kbd">Esc</span> deselect.
-            </p>
-            <p className="modelled-note">
-              <i className="ring-swatch" /> {modelled} defender{modelled === 1 ? ' is' : 's are'} <b>modelled</b>: the model predicts their paths while the ball is in the air. The
-              others (usually pass rushers) are context only, so moving them changes the inputs but not their own paths.
-            </p>
-            {suggestion && (
-              <button className="btn primary try-btn" onClick={tryThis} disabled={status === 'running'}>
-                <span>
-                  Try this: move {suggestedName ? `${suggestedName.position} ${suggestedName.name}` : 'the nearest defender'} {suggestion.dist.toFixed(0)} yd toward the catch
-                </span>
-                {preview && preview.nfl_id === suggestion.nfl_id && (
-                  <span className={`try-preview ${preview.dp_complete < 0 ? 'good' : 'bad'}`}>P(complete) {formatPts(preview.dp_complete)}</span>
+        <div className="overlay hud hud-lab">
+          <aside className="lab" aria-label="What-If Lab">
+            <div className={`lab-sec lab-intro ${prediction ? 'compact' : ''}`}>
+              <h2 className="lab-title">Move a defender. Re-run the play.</h2>
+              <p className="lab-lede">Frozen at the throw. Put a defender somewhere else and the model replays the ball in the air.</p>
+            </div>
+
+            <div className="lab-hero" aria-live="polite">
+              <span className="lab-hero-label">Change in completion chance</span>
+              <div className={`lab-big ${pcTone} ${busy ? 'busy' : ''}`}>
+                <b>{pc ? signed(pc.delta * 100, 1) : '±0.0'}</b>
+                <small>pts</small>
+              </div>
+              <p className="lab-verdict">
+                {busy ? (
+                  'Re-running the play…'
+                ) : status === 'error' ? (
+                  <>Could not re-run the play: {statusMessage}</>
+                ) : pc ? (
+                  <>
+                    <b>{pcTone === 'good' ? 'Helps the defense.' : pcTone === 'bad' ? 'Hurts the defense.' : 'Barely changes it.'}</b> Completion chance is now{' '}
+                    {(pc.value * 100).toFixed(1)}%, was {((pc.value - pc.delta) * 100).toFixed(1)}%.
+                  </>
+                ) : awaiting ? (
+                  'Edit saved. Waiting for the model…'
+                ) : (
+                  'Nothing moved yet. Move a defender to see how the chance of a catch changes.'
                 )}
-              </button>
-            )}
-            {prediction && (metrics.pComplete || metrics.epa) && (
-              <div className="delta-block">
-                {metrics.pComplete && <DeltaStat label="P(complete)" d={metrics.pComplete} pct />}
-                {metrics.epa && <DeltaStat label="Expected EPA" d={metrics.epa} />}
-                <small>Change vs the unedited play. Green helps the defense.</small>
-              </div>
-            )}
-            {prediction && (
-              <div className="seg" role="radiogroup" aria-label="Ghosts shown">
-                <button role="radio" aria-checked={view === 'edited'} className={view === 'edited' ? 'on' : ''} onClick={() => setView('edited')}>
-                  Edited ghosts
-                </button>
-                <button role="radio" aria-checked={view === 'base'} className={view === 'base' ? 'on' : ''} onClick={() => setView('base')}>
-                  Base
-                </button>
-              </div>
-            )}
-            {prediction && view === 'edited' && <p className="fine-note">Dashed cyan lines are the unedited ghost paths.</p>}
-            <div className="seg">
-              <button className={mode === 'translate' ? 'on' : ''} onClick={() => setMode('translate')}>
-                Move
-              </button>
-              <button className={mode === 'rotate' ? 'on' : ''} onClick={() => setMode('rotate')}>
-                Rotate
-              </button>
-            </div>
-            <div>
-              <span className="eyebrow">Selected</span>
-              <div style={{ marginTop: 4 }}>{selected ? `${selected.position} · ${selected.name}${selected.predicted ? '' : ' (not modelled)'}` : '—'}</div>
-            </div>
-            <div>
-              <span className="eyebrow">
-                Model · {status}
-                {nEdits > 0 && !prediction && status !== 'running' ? ' · awaiting re-simulation' : ''}
-              </span>
-              {statusMessage && <p>{statusMessage}</p>}
-              {prediction?.stats && (
-                <div className="edit-list" style={{ marginTop: 6 }}>
-                  {Object.entries(prediction.stats).map(([k, v]) => (
-                    <div key={k}>
-                      {k}: <b style={{ color: 'var(--ink)' }}>{v}</b>
+              </p>
+              {prediction && (metrics.epa || metrics.pInt) && (
+                <div className="lab-sub">
+                  {metrics.epa && (
+                    <div>
+                      <span>Expected points</span>
+                      <b className={toneOf(metrics.epa.delta, 0.005)}>{signed(metrics.epa.delta, 2)}</b>
+                      <em>now {signed(metrics.epa.value, 2)}</em>
                     </div>
-                  ))}
+                  )}
+                  {metrics.pInt && (
+                    <div>
+                      <span>Interception chance</span>
+                      <b className={toneOf(-metrics.pInt.delta * 100, 0.05)}>{signed(metrics.pInt.delta * 100, 1)}</b>
+                      <em>pts, now {(metrics.pInt.value * 100).toFixed(1)}%</em>
+                    </div>
+                  )}
                 </div>
               )}
-              {prediction?.note && <p>{prediction.note}</p>}
+              {prediction && !pc && prediction.stats && <StatList stats={prediction.stats} />}
             </div>
-            {log.length > 0 && (
-              <div>
-                <span className="eyebrow">Edits</span>
-                <div className="edit-list">
-                  {log.map((e, i) => (
-                    <div key={i}>
-                      #{e.nfl_id} {e.kind} ({e.from.x.toFixed(1)}, {e.from.y.toFixed(1)}) → ({e.to.x.toFixed(1)}, {e.to.y.toFixed(1)}) o {e.to.o.toFixed(0)}°
-                    </div>
-                  ))}
+
+            <div className="lab-sec">
+              {suggestion && (
+                <button className="try" onClick={tryThis} disabled={busy}>
+                  <span className="try-k">Try this</span>
+                  <span className="try-d">
+                    Move {suggestedName ? `${suggestedName.position} ${suggestedName.name}` : 'the nearest defender'} {suggestion.dist.toFixed(0)} yd toward the catch
+                  </span>
+                  {preview && preview.nfl_id === suggestion.nfl_id && <span className="try-p">Model preview: {formatPts(preview.dp_complete)} completion chance</span>}
+                </button>
+              )}
+              <p className="lab-how">
+                {suggestion ? 'Or click' : 'Click'} a defender in white and drag him. <kbd className="kbd">W</kbd> move, <kbd className="kbd">E</kbd> rotate,{' '}
+                <kbd className="kbd">Esc</kbd> deselect.
+              </p>
+            </div>
+
+            <div className="lab-sec">
+              <div className="lab-row">
+                <span className="ctl-label" id="tool-label">
+                  Tool
+                </span>
+                <div className="seg seg-sm" role="radiogroup" aria-labelledby="tool-label">
+                  <button role="radio" aria-checked={mode === 'translate'} className={mode === 'translate' ? 'on' : ''} onClick={() => setMode('translate')}>
+                    Move
+                  </button>
+                  <button role="radio" aria-checked={mode === 'rotate'} className={mode === 'rotate' ? 'on' : ''} onClick={() => setMode('rotate')}>
+                    Rotate
+                  </button>
                 </div>
               </div>
-            )}
-            <div className="row" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <button className="btn" onClick={() => useWhatIf.getState().reset()}>
+              {prediction && (
+                <div className="lab-row">
+                  <span className="ctl-label">Ghosts</span>
+                  <div className="seg seg-sm" role="radiogroup" aria-label="Ghosts shown">
+                    <button role="radio" aria-checked={view === 'edited'} className={view === 'edited' ? 'on' : ''} onClick={() => setView('edited')}>
+                      Edited ghosts
+                    </button>
+                    <button role="radio" aria-checked={view === 'base'} className={view === 'base' ? 'on' : ''} onClick={() => setView('base')}>
+                      Base
+                    </button>
+                  </div>
+                </div>
+              )}
+              <div className="lab-row">
+                <span className="ctl-label">Selected</span>
+                <span className={`lab-sel ${selected ? '' : 'none'}`}>
+                  {selected ? `${selected.position} ${selected.name}${selected.predicted ? '' : ' (not modelled)'}` : 'No one yet'}
+                </span>
+              </div>
+              <div className="lab-row">
+                <span className="ctl-label">Model</span>
+                <span className={`lab-status ${status}`}>
+                  <i aria-hidden="true" />
+                  {STATUS[status]}
+                  {awaiting ? ', waiting to re-run' : ''}
+                </span>
+              </div>
+              {prediction && view === 'edited' && <p className="lab-note">Dashed cyan lines are the unedited ghost paths.</p>}
+              {prediction?.note && <p className="lab-note">{prediction.note}</p>}
+              {busy && statusMessage && <p className="lab-note">{statusMessage}</p>}
+            </div>
+
+            <div className="lab-sec">
+              <details className="lab-details">
+                <summary>Which defenders does the model move?</summary>
+                <p className="lab-note">
+                  <i className="ring-swatch" /> {modelled} defender{modelled === 1 ? ' is' : 's are'} <b>modelled</b>: the model predicts their paths while the ball is in the
+                  air. The others (usually pass rushers) are context only, so moving them changes the inputs but not their own paths.
+                </p>
+              </details>
+              {(prediction?.stats || log.length > 0) && (
+                <details className="lab-details" style={{ marginTop: 10 }}>
+                  <summary>Model numbers and edit log</summary>
+                  {prediction?.stats && <StatList stats={prediction.stats} />}
+                  {log.length > 0 && (
+                    <div className="edit-list">
+                      {log.map((e, i) => (
+                        <div key={i}>
+                          #{e.nfl_id} {e.kind} ({e.from.x.toFixed(1)}, {e.from.y.toFixed(1)}) to ({e.to.x.toFixed(1)}, {e.to.y.toFixed(1)}), facing {e.to.o.toFixed(0)}°
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </details>
+              )}
+            </div>
+
+            <div className="lab-sec lab-foot">
+              <button className="btn" onClick={() => useWhatIf.getState().reset()} disabled={!nEdits && !prediction}>
                 Reset edits
               </button>
               <button className="btn" onClick={() => navigate('/theater')}>
                 Back to Theater
               </button>
-            </div>
-            <div className="row" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
               <QualityToggle />
               <FpsChip />
             </div>
-          </div>
+          </aside>
         </div>
       )}
     </div>
   )
 }
 
-/** Big signed delta; colour is from the defense's point of view (lower completion / EPA = good). */
-function DeltaStat({ label, d, pct }: { label: string; d: Delta; pct?: boolean }) {
-  const v = pct ? d.delta * 100 : d.delta
-  const tone = Math.abs(v) < (pct ? 0.05 : 0.005) ? 'flat' : v < 0 ? 'good' : 'bad'
-  const sign = v > 0 ? '+' : v < 0 ? '−' : '±'
+const STATUS: Record<string, string> = { idle: 'Idle', running: 'Running', ready: 'Ready', error: 'Error' }
+
+const signed = (v: number, digits: number) => {
+  const r = Math.abs(v) < 0.5 * 10 ** -digits ? 0 : v
+  return `${r > 0 ? '+' : r < 0 ? '−' : '±'}${Math.abs(r).toFixed(digits)}`
+}
+
+/** Colour is from the defense's point of view: lower completion / EPA is good. */
+const toneOf = (v: number, eps: number) => (Math.abs(v) < eps ? 'flat' : v < 0 ? 'good' : 'bad')
+
+function StatList({ stats }: { stats: Record<string, string> }) {
   return (
-    <div className={`delta ${tone}`}>
-      <span className="eyebrow">Δ {label}</span>
-      <b>
-        {sign}
-        {Math.abs(v).toFixed(pct ? 1 : 2)}
-        {pct ? ' pts' : ''}
-      </b>
-      <small>now {pct ? `${(d.value * 100).toFixed(1)}%` : `${d.value >= 0 ? '+' : ''}${d.value.toFixed(2)}`}</small>
-    </div>
+    <dl className="lab-stats">
+      {Object.entries(stats).map(([k, v]) => (
+        <div key={k} style={{ display: 'contents' }}>
+          <dt>{k}</dt>
+          <dd>{v}</dd>
+        </div>
+      ))}
+    </dl>
   )
 }

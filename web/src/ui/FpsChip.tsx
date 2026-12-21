@@ -1,15 +1,25 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { perf } from '../scene/shared'
+import './hud.css'
 
+/** Live frame rate, written straight to the DOM twice a second (no React re-renders). */
 export function FpsChip() {
-  const [fps, setFps] = useState(0)
+  const ref = useRef<HTMLElement>(null)
   useEffect(() => {
-    const id = setInterval(() => setFps(perf.fps), 500)
+    const tick = () => {
+      const el = ref.current
+      if (!el) return
+      const fps = perf.fps
+      el.textContent = fps.toFixed(0)
+      el.dataset.tone = fps >= 55 ? 'good' : fps >= 30 ? 'ok' : 'bad'
+    }
+    tick()
+    const id = setInterval(tick, 500)
     return () => clearInterval(id)
   }, [])
   return (
-    <span className="fps" data-testid="fps">
-      <b style={{ color: fps >= 55 ? 'var(--good)' : fps >= 30 ? 'var(--gold)' : 'var(--bad)' }}>{fps.toFixed(0)}</b> fps
+    <span className="fps" data-testid="fps" title="Frames per second">
+      <b ref={ref}>0</b> fps
     </span>
   )
 }
