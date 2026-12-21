@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+dist/
+ml/data/
+ml/artifacts/
+.DS_Store
+.env
+kaggle.json

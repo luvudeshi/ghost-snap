@@ -1,0 +1,32 @@
+[project]
+name = "ghostsnap"
+version = "0.1.0"
+description = "Ghost Snap: generative what-if engine for NFL pass plays (AQX Data Bowl 5.0)"
+readme = "README.md"
+authors = [{ name = "Ghost Snap team" }]
+requires-python = ">=3.12"
+dependencies = [
+    "kaggle>=2.2.5",
+    "lightgbm>=4.7.0",
+    "numpy>=2.5.5",
+    "onnx>=1.24.0",
+    "onnxruntime>=1.32.0",
+    "onnxscript>=0.7.2",
+    "pandas>=3.1.2",
+    "polars>=2.2.0",
+    "pyarrow>=26.0.1",
+    "scikit-learn>=1.10.0",
+    "scipy>=1.18.1",
+    "torch>=2.16.0",
+    "tqdm>=4.70.2",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
