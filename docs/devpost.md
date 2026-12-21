@@ -25,7 +25,7 @@ Ghost Snap is a generative "what-if" engine for NFL pass plays, in a cinematic 3
 | | |
 |---|---|
 | Trajectory RMSE | **0.597 yd** vs 1.645 constant velocity and 1.638 kinematic "run to the ball" baseline (64% lower error) |
-| Official Kaggle late submission (BDB 2026 Prediction) | private RMSE ⟨final⟩ (first draft model: 0.723) |
+| Official Kaggle late submission (BDB 2026 Prediction) | private RMSE **0.594** from a single model trained on weeks 1–14 (first draft: 0.723) |
 | Uncertainty calibration | conformal 50/80/90% bands cover **50.0 / 80.3 / 90.1%** |
 | Sample realism | 99th-percentile sample speed 10.9 yd/s vs 10.0 yd/s real |
 | Completion model | Brier **0.122** vs 0.182 separation-only baseline |

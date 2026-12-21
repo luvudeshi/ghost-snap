@@ -23,7 +23,7 @@ Method details: [docs/method.md](docs/method.md).
 | Expected-points model (nflverse 2016–22) | ✅ done |
 | In-browser inference (ONNX Runtime Web worker) | ✅ live, ~1 s per re-simulation; TS ↔ Python parity tests (21) pass |
 | 3D app: Theater, What-If, Story, Ghosts, Evidence | 🟡 Theater (4 cameras) + What-If (drag/rotate a defender → live re-simulation, Δ completion / Δ EPA) live; Ghosts + Evidence pages still placeholders |
-| Official Kaggle BDB 2026 late-submission score | ✅ first submission (early 0.80-val checkpoint): **private RMSE 0.723** ([notebook](https://www.kaggle.com/code/luvudeshi/ghostsnap-submit)); improved models to be resubmitted |
+| Official Kaggle BDB 2026 late-submission score | ✅ **private RMSE 0.594** (single model trained on weeks 1–14; first draft scored 0.723). Full-season ensemble in training |
 | Calibrated uncertainty | ✅ adaptive split-conformal: 50/80/90% bands cover 50.0/80.3/90.1% on held-out weeks |
 | Physical plausibility of samples | ✅ smooth sample projection: sample speed p99 10.9 yd/s vs 10.0 real (raw flow: 28.9) |
 | Counterfactual sanity test | ✅ moving the nearest defender 2 yd closer at the throw lowers P(complete) in 78% of plays (mean −9.5 pts) |
