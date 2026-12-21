@@ -1,17 +1,19 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { loadIndex, loadPlay } from '../data/loadPlay'
 import { type KaggleReport, type Report, fmt, int, isNum, pct, useModelJson } from '../data/reports'
 import type { PlayData, PlayIndexEntry } from '../data/types'
+import { HeroStage } from '../hero/HeroStage'
+import { Telestrator } from '../hero/Telestrator'
+import '../hero/story.css'
 import { latestSubmission } from '../lib/evidence'
-import { formatPts } from '../lib/whatifDelta'
 import { focusGap, pooledCoverage, storyScore, suggestCloser } from '../lib/story'
+import { formatPts } from '../lib/whatifDelta'
 import { PlayDiagram } from '../ui/PlayDiagram'
 
-/** Candidate plays scanned for the featured ghost-vs-real moment (each file is ~50 KB). */
 const CANDIDATES = 12
 
-/** Picks the featured play: an index entry flagged `story`, else the best of a few downfield passes. */
+/** The featured play: the index entry flagged `story`, else the best of a few downfield passes. */
 function useFeaturedPlay(): { play: PlayData | null; entry: PlayIndexEntry | null; error: string | null } {
   const [play, setPlay] = useState<PlayData | null>(null)
   const [entry, setEntry] = useState<PlayIndexEntry | null>(null)
@@ -43,30 +45,47 @@ function useFeaturedPlay(): { play: PlayData | null; entry: PlayIndexEntry | nul
   return { play, entry, error }
 }
 
-/** Fades children in once they scroll into view (CSS transition, no animation library). */
-function Reveal({ children, className = '', delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [shown, setShown] = useState(false)
+/** The What-If teaser: the play where the "Try this" move cuts the completion chance the most (index order). */
+function useTeaserPlay(): { play: PlayData | null; preview: PlayIndexEntry['try_this'] | null } {
+  const [out, setOut] = useState<{ play: PlayData | null; preview: PlayIndexEntry['try_this'] | null }>({ play: null, preview: null })
+  useEffect(() => {
+    let live = true
+    loadIndex()
+      .then(async (idx) => {
+        const e = idx.find((x) => x.try_this && Number.isFinite(x.try_this.dp_complete) && x.try_this.dp_complete < 0)
+        if (!e) return
+        const p = await loadPlay(e.id)
+        if (live) setOut({ play: p, preview: e.try_this ?? null })
+      })
+      .catch(() => undefined)
+    return () => {
+      live = false
+    }
+  }, [])
+  return out
+}
+
+/** True while the element is at least partly on screen and the tab is visible. */
+function useOnScreen<T extends Element>(): [React.RefObject<T | null>, boolean] {
+  const ref = useRef<T>(null)
+  const [on, setOn] = useState(true)
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          setShown(true)
-          io.disconnect()
-        }
-      },
-      { rootMargin: '0px 0px -8% 0px' },
-    )
+    let inView = true
+    const update = () => setOn(inView && !document.hidden)
+    const io = new IntersectionObserver(([e]) => {
+      inView = e.isIntersecting
+      update()
+    })
     io.observe(el)
-    return () => io.disconnect()
+    document.addEventListener('visibilitychange', update)
+    return () => {
+      io.disconnect()
+      document.removeEventListener('visibilitychange', update)
+    }
   }, [])
-  return (
-    <div ref={ref} className={`reveal-css ${shown ? 'in' : ''} ${className}`} style={{ transitionDelay: `${delay}ms` }}>
-      {children}
-    </div>
-  )
+  return [ref, on]
 }
 
 export default function StoryPage() {
@@ -74,217 +93,258 @@ export default function StoryPage() {
   const preview = entry?.try_this && Number.isFinite(entry.try_this.dp_complete) ? entry.try_this : null
   const rep = useModelJson<Report>('report.json')
   const kag = useModelJson<KaggleReport>('kaggle.json')
+  const [heroRef, heroOn] = useOnScreen<HTMLElement>()
 
   const focus = play ? focusGap(play) : undefined
-  const closer = play ? suggestCloser(play, 2, preview?.nfl_id) : null
-  const closerName = closer && play?.players.find((p) => p.nfl_id === closer.nfl_id)
-  const title = play ? `${play.meta.offense} vs ${play.meta.defense} · Week ${play.meta.week ?? '—'} · Q${play.meta.quarter} ${play.meta.game_clock}` : ''
+  const tease = useTeaserPlay()
+  const tPlay = tease.play ?? play
+  const tPreview = tease.play ? tease.preview : preview
+  const closer = tPlay ? suggestCloser(tPlay, 2, tPreview?.nfl_id) : null
+  const closerP = closer && tPlay?.players.find((p) => p.nfl_id === closer.nfl_id)
+  const m = play?.meta
 
   return (
-    <div className="content story">
-      <div className="content-inner">
-        {/* 1 · The question */}
-        <section className="story-hero">
-          <div>
-            <Reveal>
-              <span className="eyebrow">AQX Data Bowl 5.0 · NFL Big Data Bowl 2026 tracking</span>
-              <h1>
-                Once the ball is in the air, where should every defender <em>have been</em>?
-              </h1>
-            </Reveal>
-            <Reveal delay={120}>
-              <p className="lede">
-                Ghost Snap learns how a league-average defense moves while a pass is in flight. It draws that defense as <b className="ghost-word">ghosts</b> beside the real one,
-                then lets you move a defender and re-run the play.
+    <div className="story2">
+      <section className="hero2" ref={heroRef}>
+        <div className="hero-stage">
+          <HeroStage play={play} focusId={focus?.nfl_id ?? null} paused={!heroOn} />
+          <Telestrator name={focus ? lastName(focus.name) : null} />
+        </div>
+        <div className="hero-scrim" />
+        <div className="hero-copy">
+          <h1>
+            <span data-text="Where should">Where should</span>
+            <span data-text="he have been?">he have been?</span>
+          </h1>
+          <p className="hero-lede">
+            Ghost Snap learns where a league-average defender runs once the ball is thrown. That path is his <b className="ghost-word">ghost</b>. Watch it beside the
+            real player, then move a defender and re-run the play.
+          </p>
+          <div className="cta-row">
+            <Link className="btn primary btn-lg" to="/what-if">
+              Move a defender
+            </Link>
+            <Link className="btn btn-lg" to="/theater">
+              Watch real plays
+            </Link>
+          </div>
+        </div>
+        {m && (
+          <div className="lower-third-2" aria-live="off">
+            <div className="l3-tag">Replay</div>
+            <div className="l3-body">
+              <b>
+                {m.offense} vs {m.defense}
+              </b>
+              <span>
+                Week {m.week ?? '—'}, Q{m.quarter} {m.game_clock}. {resultLine(m.pass_result, m.ball_land.x - m.los_x)} Slowed to 60%. Cyan figures are the ghosts
+                {focus ? `; the yellow loop follows ${focus.name}.` : '.'}
+              </span>
+            </div>
+          </div>
+        )}
+        {error && <div className="hero-error">Could not load the featured play: {error}</div>}
+        <a className="scroll-cue" href="#story-ghost" aria-label="Scroll to the explanation">
+          <span />
+        </a>
+      </section>
+
+      <div className="story-flow">
+        {play && focus && (
+          <section className="beat beat-split" id="story-ghost">
+            <div className="beat-copy">
+              <h2>
+                {focus.realToBall < focus.ghostToBall
+                  ? `${focus.name} beat his ghost to the ball by ${fmt(focus.ghostToBall - focus.realToBall, 1)} yards.`
+                  : `${focus.name} finished ${fmt(focus.realToBall - focus.ghostToBall, 1)} yards behind his ghost.`}
+              </h2>
+              <p>{play.meta.description}</p>
+              <p>
+                When the ball arrived, the real {focus.position} was <b className="tele-word">{fmt(focus.realToBall, 1)} yd</b> from the catch point. His ghost, which started
+                from exactly the same spot at the throw, got to <b className="ghost-word">{fmt(focus.ghostToBall, 1)} yd</b>.{' '}
+                {focus.realToBall < focus.ghostToBall ? 'He closed better than a typical defender would have.' : 'A typical defender would have been closer.'}
               </p>
-            </Reveal>
-            <Reveal delay={220}>
+              <p>
+                Add that up over a season and you get each defender’s <Link to="/ghosts">Closing Over Ghost</Link>: how much ground he makes up compared with the model.
+              </p>
+            </div>
+            <figure className="beat-figure">
+              <PlayDiagram play={play} focusId={focus.nfl_id} frame="focus" label={`${focus.name} and his ghost converging on the catch point`} />
+              <figcaption>
+                <span>
+                  <i className="k-real" /> Real defender
+                </span>
+                <span>
+                  <i className="k-ghost" /> Ghost
+                </span>
+                <span>
+                  <i className="k-off" /> Offense
+                </span>
+                <span>
+                  <i className="k-ball" /> Catch point
+                </span>
+              </figcaption>
+            </figure>
+          </section>
+        )}
+
+        <section className="beat">
+          <div className="beat-copy narrow">
+            <h2>Tested on games it never saw.</h2>
+            <p>
+              The model trained on weeks 1–14 of the 2023 season. Every number here comes from weeks 17 and 18
+              {isNum(rep.data?.n_test_plays) ? ` (${int(rep.data?.n_test_plays)} passes)` : ''}, held back until the end.
+            </p>
+          </div>
+          <HorizonRace report={rep.data} />
+          <FactRow report={rep.data} kaggle={kag.data} />
+        </section>
+
+        {tPlay && closer && (
+          <section className="beat beat-split flip">
+            <figure className="beat-figure">
+              <PlayDiagram play={tPlay} variant="whatif" move={{ id: closer.nfl_id, to: closer.to }} label="The defender nearest the catch point, moved two yards toward it at the throw" />
+            </figure>
+            <div className="beat-copy">
+              <h2>Move one defender two yards. The play re-runs.</h2>
+              <p>
+                Drag {closerP ? `${closerP.name} (${closerP.position})` : 'the nearest defender'} toward the catch point at the throw. The model re-simulates every
+                defender in coverage right in your browser, in about a second, and gives you a new completion probability and expected points.
+                {tPreview && tPreview.nfl_id === closer.nfl_id && (
+                  <>
+                    {' '}
+                    On this play ({tPlay.meta.offense} vs {tPlay.meta.defense}), that one move changes the chance of a completion by{' '}
+                    <b className="tele-word">{formatPts(tPreview.dp_complete)}</b>.
+                  </>
+                )}
+              </p>
               <div className="cta-row">
-                <Link className="btn primary" to="/what-if">
-                  Move a defender
-                </Link>
-                <Link className="btn" to="/theater">
-                  Watch real plays
+                <Link className="btn primary btn-lg" to="/what-if">
+                  Open the What-If Lab
                 </Link>
               </div>
-            </Reveal>
-          </div>
-          <Reveal delay={150} className="story-figure glass">
-            {play ? (
-              <PlayDiagram play={play} focusId={focus?.nfl_id} label={`Top-down replay of ${title}: real defenders in white, model ghosts in cyan`} />
-            ) : (
-              <div className="figure-wait">{error ? `Could not load a play: ${error}` : <div className="skeleton" style={{ width: '60%' }} />}</div>
-            )}
-            <div className="figure-key">
-              <span>
-                <i className="k-real" /> Real defender
-              </span>
-              <span>
-                <i className="k-ghost" /> Ghost (league-average)
-              </span>
-              <span>
-                <i className="k-off" /> Offense
-              </span>
-              <span>
-                <i className="k-ball" /> Catch point
-              </span>
-            </div>
-          </Reveal>
-        </section>
-
-        {/* 2 · Ghost vs real on a real play */}
-        {play && focus && (
-          <section className="story-beat story-split">
-            <div>
-              <Reveal>
-                <span className="eyebrow">01 · Ghost vs real · {title}</span>
-                <h2>
-                  At the catch, {focus.name} was <em>{fmt(focus.gap, 1)} yd</em> from his ghost.
-                </h2>
-              </Reveal>
-              <Reveal delay={100}>
-                <p className="body">
-                  {play.meta.description} When the ball arrived, the real {focus.position} was {fmt(focus.realToBall, 1)} yd from the catch point; the model’s league-average ghost,
-                  starting from the same spot at the throw, got to {fmt(focus.ghostToBall, 1)} yd.{' '}
-                  {focus.realToBall < focus.ghostToBall ? 'He closed better than a typical defender would have.' : 'A typical defender would have been closer.'} Averaged over a
-                  season, that difference is <Link to="/ghosts">Closing Over Ghost</Link>.
-                </p>
-              </Reveal>
-            </div>
-            <Reveal delay={120} className="story-figure glass">
-              <PlayDiagram play={play} focusId={focus.nfl_id} frame="focus" label={`${focus.name} and his ghost converging on the catch point`} />
-            </Reveal>
-          </section>
-        )}
-
-        {/* 3 · Headline numbers */}
-        <section className="story-beat">
-          <Reveal>
-            <span className="eyebrow">02 · Can you trust it?</span>
-            <h2>Tested on weeks the model never saw.</h2>
-          </Reveal>
-          <div className="story-numbers">
-            <Headline report={rep.data} kaggle={kag.data} />
-          </div>
-          <Reveal>
-            <p className="fine">
-              Read live from the evaluation files. <Link to="/evidence">See every test, including what does not work yet →</Link>
-            </p>
-          </Reveal>
-        </section>
-
-        {/* 4 · What-If teaser */}
-        {play && closer && (
-          <section className="story-beat story-split">
-            <Reveal className="story-figure glass">
-              <PlayDiagram
-                play={play}
-                variant="whatif"
-                move={{ id: closer.nfl_id, to: closer.to }}
-                label="The defender nearest the catch point, moved two yards toward it at the throw"
-              />
-            </Reveal>
-            <div>
-              <Reveal>
-                <span className="eyebrow">03 · What if?</span>
-                <h2>
-                  Move one defender <em>two yards</em>. The play re-runs.
-                </h2>
-              </Reveal>
-              <Reveal delay={100}>
-                <p className="body">
-                  Drag {closerName ? `${closerName.name} (${closerName.position})` : 'the nearest defender'} toward the catch point at the throw, and the model re-simulates every
-                  modelled player in your browser: new paths, a new completion probability and new expected points.
-                  {preview && preview.nfl_id === closer.nfl_id && (
-                    <>
-                      {' '}
-                      On this play that one move changes P(complete) by <b>{formatPts(preview.dp_complete)}</b>.
-                    </>
-                  )}
-                  {isNum(rep.data?.counterfactual?.closer?.share_p_complete_moved_expected_way) && (
-                    <>
-                      {' '}
-                      Across {int(rep.data?.counterfactual?.closer?.n)} test plays, moving the nearest defender closer lowered P(complete) in{' '}
-                      <b>{pct(rep.data?.counterfactual?.closer?.share_p_complete_moved_expected_way)}</b> of them.
-                    </>
-                  )}
-                </p>
-              </Reveal>
-              <Reveal delay={180}>
-                <div className="cta-row">
-                  <Link className="btn primary" to="/what-if">
-                    Open the What-If Lab
-                  </Link>
-                </div>
-              </Reveal>
             </div>
           </section>
         )}
 
-        {/* 5 · Close */}
-        <section className="story-end">
-          <Reveal>
-            <h2>
-              See every defender’s <em>ghost</em>.
-            </h2>
-            <div className="cta-row center">
-              <Link className="btn primary" to="/what-if">
-                Try the What-If Lab
-              </Link>
-              <Link className="btn" to="/theater">
-                Enter the Play Theater
-              </Link>
-            </div>
-          </Reveal>
+        <section className="beat finale">
+          <h2>Every defender has a ghost. Go find yours.</h2>
+          <div className="cta-row center">
+            <Link className="btn primary btn-lg" to="/ghosts">
+              See the defender rankings
+            </Link>
+            <Link className="btn btn-lg" to="/evidence">
+              Read the evidence
+            </Link>
+          </div>
         </section>
+        <footer className="story-credit">
+          Data: NFL Big Data Bowl 2026 (NFL Next Gen Stats via Kaggle), CC BY-NC 4.0, non-commercial use. Expected points fit on nflverse play-by-play (CC BY 4.0). Players:
+          Quaternius Universal Animation Library (CC0). Built for the AQX Sports Analytics Data Bowl 5.0. Not affiliated with the NFL.
+        </footer>
       </div>
     </div>
   )
 }
 
-function Headline({ report, kaggle }: { report?: Report; kaggle?: KaggleReport }) {
+const lastName = (n: string) => n.split(' ').slice(-1)[0]
+
+function resultLine(r: string | undefined, depth: number): string {
+  const yd = `${Math.round(Math.abs(depth))} yards downfield`
+  if (r === 'IN') return `Intercepted ${yd}.`
+  if (r === 'C') return `Caught ${yd}.`
+  if (r === 'I') return `Incomplete, thrown ${yd}.`
+  return `Thrown ${yd}.`
+}
+
+const BUCKETS: Array<{ key: string; label: string }> = [
+  { key: '1-5', label: 'First half-second' },
+  { key: '6-10', label: '0.5–1 s' },
+  { key: '11-15', label: '1–1.5 s' },
+  { key: '16-25', label: '1.5–2.5 s' },
+  { key: '26-64', label: 'Past 2.5 s' },
+]
+
+/** Error by time since the throw: the model vs "keep running the way you were". */
+function HorizonRace({ report }: { report?: Report }) {
+  const h = report?.rmse_by_horizon as Record<string, { ghostnet?: number; cv?: number }> | undefined
+  const rows = BUCKETS.map((b) => ({ ...b, g: h?.[b.key]?.ghostnet, cv: h?.[b.key]?.cv })).filter((r) => isNum(r.g) && isNum(r.cv)) as Array<{
+    key: string
+    label: string
+    g: number
+    cv: number
+  }>
+  if (!rows.length) return <div className="race skeleton-block" />
+  const max = Math.max(...rows.map((r) => r.cv))
   const g = report?.rmse?.ghostnet
   const cv = report?.rmse?.constant_velocity
+  return (
+    <figure className="race">
+      <figcaption>
+        <b>Typical miss, in yards, by time since the throw</b>
+        <span>
+          <i className="sw-model" /> Ghost Snap
+        </span>
+        <span>
+          <i className="sw-base" /> Players keep running the way they were
+        </span>
+      </figcaption>
+      <div className="race-rows">
+        {rows.map((r) => (
+          <div className="race-row" key={r.key}>
+            <span className="race-label">{r.label}</span>
+            <div className="race-bars">
+              <div className="bar base" style={{ width: `${(r.cv / max) * 100}%` }}>
+                <em>{fmt(r.cv, 1)}</em>
+              </div>
+              <div className="bar model" style={{ width: `${(r.g / max) * 100}%` }}>
+                <em>{fmt(r.g, 1)}</em>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      {isNum(g) && isNum(cv) && (
+        <p className="race-total">
+          Over the whole flight the model misses by <b className="tele-word">{fmt(g, 2)} yd</b> on average, against {fmt(cv, 2)} yd for the simple guess: {fmt(cv / g, 1)} times
+          closer.
+        </p>
+      )}
+    </figure>
+  )
+}
+
+function FactRow({ report, kaggle }: { report?: Report; kaggle?: KaggleReport }) {
   const latest = latestSubmission(kaggle?.submissions).latest
   const ref = kaggle?.leaderboard_reference
   const cov80 = pooledCoverage(report?.conformal, 80)
   const cf = report?.counterfactual?.closer
-  const items: Array<{ k: string; v: string; sub: string } | null> = [
-    isNum(g)
-      ? { k: 'Position error', v: `${fmt(g, 3)} yd`, sub: isNum(cv) ? `test RMSE vs ${fmt(cv, 3)} yd for constant velocity (${fmt(cv / g, 1)}× lower)` : 'test RMSE' }
-      : null,
-    latest && isNum(latest.private_rmse)
-      ? {
-          k: 'Kaggle private RMSE',
-          v: fmt(latest.private_rmse, 3),
-          sub: `scored on the Big Data Bowl prediction set${isNum(ref?.first_place) ? ` · winner ${fmt(ref?.first_place, 3)}` : ''}${isNum(ref?.teams) ? ` · ${int(ref?.teams)} teams` : ''}`,
-        }
-      : null,
-    isNum(cov80) ? { k: '80% uncertainty regions', v: pct(cov80, 1), sub: 'of real positions fell inside them (target: 80%)' } : null,
-    isNum(cf?.share_p_complete_moved_expected_way)
-      ? { k: 'Closer → harder catch', v: pct(cf?.share_p_complete_moved_expected_way), sub: `of ${int(cf?.n)} plays: moving the nearest defender closer lowered P(complete)` }
-      : null,
-  ]
-  const shown = items.filter((x): x is NonNullable<typeof x> => !!x)
-  if (!shown.length)
-    return (
-      <>
-        {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="glass stat-big">
-            <div className="skeleton" style={{ width: '70%' }} />
-          </div>
-        ))}
-      </>
-    )
   return (
-    <>
-      {shown.map((s, i) => (
-        <Reveal key={s.k} delay={i * 80} className="glass stat-big">
-          <span className="eyebrow">{s.k}</span>
-          <b>{s.v}</b>
-          <small>{s.sub}</small>
-        </Reveal>
-      ))}
-    </>
+    <div className="facts">
+      {latest && isNum(latest.private_rmse) && (
+        <div className="fact">
+          <b>{fmt(latest.private_rmse, 3)}</b>
+          <p>
+            Official score on the NFL Big Data Bowl 2026 prediction benchmark (lower is better
+            {isNum(ref?.first_place) ? `; the winner of ${int(ref?.teams)} teams scored ${fmt(ref?.first_place, 3)}` : ''}).
+          </p>
+        </div>
+      )}
+      {isNum(cov80) && (
+        <div className="fact">
+          <b>{pct(cov80, 0)}</b>
+          <p>of real positions landed inside the model’s 80% uncertainty zones, so the clouds you see mean what they say.</p>
+        </div>
+      )}
+      {isNum(cf?.share_p_complete_moved_expected_way) && (
+        <div className="fact">
+          <b>{pct(cf?.share_p_complete_moved_expected_way, 0)}</b>
+          <p>of {int(cf?.n)} test plays got harder to complete when we moved the nearest defender two yards closer, as football says they should.</p>
+        </div>
+      )}
+      <Link className="facts-more" to="/evidence">
+        Every test, including what doesn’t work yet
+      </Link>
+    </div>
   )
 }

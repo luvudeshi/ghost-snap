@@ -69,6 +69,27 @@ def derive_motion(xy: np.ndarray) -> np.ndarray:
     return np.concatenate([xy, s[:, None], d[:, None], d[:, None]], 1)
 
 
+def _story_gain(play: dict) -> float:
+    """Ghost-to-ball minus real-to-ball (yd) for the modelled defender nearest the catch, if he
+    finished within 2.5 yd of it and more than 2 yd from his ghost; else -inf."""
+    bl = np.array([play["meta"]["ball_land"]["x"], play["meta"]["ball_land"]["y"]])
+    best = None
+    for p in play["players"]:
+        g = play["ghosts"].get(str(p["nfl_id"]))
+        tr = play["tracks"].get(str(p["nfl_id"]))
+        if p["side"] != "D" or not p.get("predicted") or not g or not tr:
+            continue
+        real = next((np.array(f[:2]) for f in reversed(tr) if f), None)
+        if real is None:
+            continue
+        rb, gb, gap = np.linalg.norm(real - bl), np.linalg.norm(np.array(g[-1]) - bl), np.linalg.norm(real - np.array(g[-1]))
+        if best is None or rb < best[0]:
+            best = (rb, gb, gap)
+    if best is None or best[0] >= 2.5 or best[2] <= 2.0:
+        return float("-inf")
+    return float(best[1] - best[0])
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--name", default="main")
@@ -110,6 +131,7 @@ def main() -> None:
     sup_by = {(r["game_id"], r["play_id"]): r for r in sup.iter_rows(named=True)}
 
     index = []
+    story_gain: dict[str, float] = {}
     for j in range(len(idx)):
         gid, pid = int(sub["game_id"][j]), int(sub["play_id"][j])
         gi = in_by[(gid, pid)].sort(["nfl_id", "frame_id"])
@@ -173,6 +195,7 @@ def main() -> None:
             "model_rows": [int(x) for x in sub["nfl_ids"][j]],
         }
         pid_s = f"{gid}_{pid}"
+        story_gain[pid_s] = _story_gain(play)
         (OUT / "plays" / f"{pid_s}.json").write_text(json.dumps(play, separators=(",", ":")))
         dist = info["yards_to_go"]
         index.append({"id": pid_s, "title": f"Q{info['quarter']} {info['game_clock']} · {info['down']} & {dist} · "
@@ -182,12 +205,12 @@ def main() -> None:
                       "coverage": info["team_coverage_type"],
                       "defender_ids": [p["nfl_id"] for p in players if p["side"] == "D"],
                       **({"try_this": try_this[j]} if try_this[j] else {})})
-    # order: biggest "Try this" effect first; Story = biggest effect on a completed pass >= 10 yd downfield
+    # order: biggest "Try this" effect first. Story = the downfield pass where the defender at the
+    # catch beat his ghost by the most (clear telestrator moment on the landing page).
     index.sort(key=lambda e: (e.get("try_this") or {}).get("dp_complete", 0.0))
-    for e in index:
-        if e.get("pass_result") == "C" and (e.get("depth") or 0) >= 10 and e.get("try_this"):
-            e["story"] = True
-            break
+    best = max(index, key=lambda e: story_gain.get(e["id"], float("-inf")) if (e.get("depth") or 0) >= 8 else float("-inf"))
+    if story_gain.get(best["id"], float("-inf")) > float("-inf"):
+        best["story"] = True
     (OUT / "plays" / "index.json").write_text(json.dumps(index, indent=0))
 
     for f in ("encoder.onnx", "flow_step.onnx", "outcome.onnx"):

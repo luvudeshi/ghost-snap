@@ -24,18 +24,29 @@ function AnimatedRoutes() {
       <motion.div key={section} className="page" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
         <Suspense fallback={<div className="status-center">Loading…</div>}>
           <Routes location={location}>
-            <Route path="/" element={<Navigate to="/theater" replace />} />
+            <Route path="/" element={<Navigate to="/story" replace />} />
             <Route path="/story" element={<StoryPage />} />
             <Route path="/theater" element={<TheaterPage />} />
             <Route path="/theater/:playId" element={<TheaterPage />} />
             <Route path="/what-if" element={<WhatIfPage />} />
             <Route path="/ghosts" element={<GhostsPage />} />
             <Route path="/evidence" element={<EvidencePage />} />
-            <Route path="*" element={<Navigate to="/theater" replace />} />
+            <Route path="*" element={<Navigate to="/story" replace />} />
           </Routes>
         </Suspense>
       </motion.div>
     </AnimatePresence>
+  )
+}
+
+/** The data credit floats over the full-screen pages; the Story page prints it at its end instead. */
+function FooterCredit() {
+  const { pathname } = useLocation()
+  if (pathname === '/story' || pathname === '/') return null
+  return (
+    <footer className="footer-credit">
+      Data: NFL Big Data Bowl 2026 (NFL Next Gen Stats via Kaggle), CC BY-NC 4.0, non-commercial use. Players: Quaternius Universal Animation Library (CC0). Not affiliated with the NFL.
+    </footer>
   )
 }
 
@@ -57,9 +68,7 @@ export default function App() {
           </nav>
         </header>
         <AnimatedRoutes />
-        <footer className="footer-credit">
-          Data: NFL Big Data Bowl 2026 (NFL Next Gen Stats via Kaggle), CC BY-NC 4.0, non-commercial use. Players: Quaternius Universal Animation Library (CC0). Not affiliated with the NFL.
-        </footer>
+        <FooterCredit />
       </div>
     </HashRouter>
   )
