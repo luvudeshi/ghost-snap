@@ -21,6 +21,7 @@ import torch.nn as nn
 
 from ghostsnap.config import ARTIFACTS, T_OUT_MAX
 from ghostsnap.data.build import load_weeks
+from ghostsnap.eval.predict import features_np
 from ghostsnap.models.scene import GhostNet
 from ghostsnap.train import IN_KEYS
 
@@ -31,8 +32,7 @@ class Enc(nn.Module):
         self.m = m
 
     def forward(self, hist, static, cats, glob, agent_mask, last_vel):
-        mean, tokens, pf = self.m(hist, static, cats, glob, agent_mask, last_vel)
-        return mean, tokens, pf
+        return self.m(hist, static, cats, glob, agent_mask, last_vel)
 
 
 class Step(nn.Module):
@@ -61,17 +61,17 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     d = load_weeks([int(w) for w in a.fixture_weeks.split(",")])
-    idx = np.arange(min(3, len(d["hist"])))
-    ex = {k: torch.from_numpy(d[k][idx]) for k in IN_KEYS}
-    ex = {k: (v.float() if v.dtype == torch.float64 else v) for k, v in ex.items()}
+    f = features_np(d, np.arange(min(3, len(d["seq_in"]))))
+    ex = {k: torch.from_numpy(f[k]) for k in IN_KEYS}
     args = tuple(ex[k] for k in IN_KEYS)
     dyn = {k: {0: "B"} for k in IN_KEYS}
     torch.onnx.export(Enc(m), args, out_dir / "encoder.onnx", input_names=IN_KEYS,
-                      output_names=["mean", "tokens", "pf"], opset_version=17,
-                      dynamic_axes={**dyn, "mean": {0: "B"}, "tokens": {0: "B"}, "pf": {0: "B"}},
+                      output_names=["mean", "logvar", "tokens", "pf"], opset_version=17,
+                      dynamic_axes={**dyn, "mean": {0: "B"}, "logvar": {0: "B"}, "tokens": {0: "B"},
+                                    "pf": {0: "B"}},
                       dynamo=False)
     with torch.no_grad():
-        mean, tokens, pf = m(*args)
+        mean, _, tokens, pf = m(*args)
     B, N = tokens.shape[:2]
     x = torch.randn(B, N, T_OUT_MAX * 2)
     tau = torch.full((B,), 0.3)
@@ -83,7 +83,7 @@ def main() -> None:
 
     # parity check python <-> onnxruntime
     se = ort.InferenceSession(str(out_dir / "encoder.onnx"))
-    o_mean, o_tok, _ = se.run(None, {k: ex[k].numpy() for k in IN_KEYS})
+    o_mean, _, o_tok, _ = se.run(None, {k: ex[k].numpy() for k in IN_KEYS})
     ss = ort.InferenceSession(str(out_dir / "flow_step.onnx"))
     with torch.no_grad():
         v_ref = m.flow_velocity(*s_args).numpy()

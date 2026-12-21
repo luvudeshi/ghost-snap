@@ -19,7 +19,7 @@ import torch.nn as nn
 from ghostsnap.config import ARTIFACTS, FIELD_Y, PARQUET, TEST_WEEKS, TRAIN_WEEKS, VAL_WEEKS
 from ghostsnap.data.build import load_weeks
 
-ROLE_TARGET, ROLE_COVER = 2, 1  # ROLE_IDX values from tensorize
+ROLE_TARGET = 2  # ROLE_IDX value from tensorize
 FEATURES = ["rec_ball", "def_ball_min", "def_rec_min", "def_ball_2nd", "n_def_2yd", "n_def_5yd",
             "air_time", "depth", "sideline", "rec_speed", "def_close_min", "rec_ball_dy"]
 
@@ -58,18 +58,17 @@ def arrival_features(final: np.ndarray, prev: np.ndarray, cats: np.ndarray, mask
 
 
 def actual_arrival(d: dict[str, np.ndarray]) -> tuple[np.ndarray, np.ndarray]:
-    """Real positions at the last and second-to-last output frame."""
-    B, N = d["last_pos"].shape[:2]
-    last = np.clip(d["nfo"] - 1, 0, d["target"].shape[2] - 1)
-    prev = np.clip(d["nfo"] - 2, 0, d["target"].shape[2] - 1)
+    """Real positions at the last and second-to-last ball-in-air frame (raw arrays).
+    Players without output rows stay at their last pre-throw spot."""
+    B = len(d["seq_in"])
     ar = np.arange(B)
-    fin = d["last_pos"] + d["target"][ar, :, last]
-    prv = d["last_pos"] + d["target"][ar, :, prev]
-    # players without output rows (not predicted) stay at their last pre-throw spot
-    has = d["tmask"].any(-1)[..., None]
-    fin = np.where(has, fin, d["last_pos"])
-    prv = np.where(has, prv, d["last_pos"])
-    return fin, prv
+    last_in = d["seq_in"][:, :, -1, :2]
+    li = np.clip(d["nfo"] - 1, 0, d["xy_out"].shape[2] - 1)
+    pi = np.clip(d["nfo"] - 2, 0, d["xy_out"].shape[2] - 1)
+    fin = d["xy_out"][ar, :, li]
+    prv = d["xy_out"][ar, :, pi]
+    has = d["out_valid"][ar, :, li][..., None]
+    return np.where(has, fin, last_in), np.where(has, prv, last_in)
 
 
 def load_labels() -> pl.DataFrame:

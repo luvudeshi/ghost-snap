@@ -69,17 +69,31 @@ def zip_to_parquet(zpath: Path, dest: Path) -> list[Path]:
     return written
 
 
+def download_supplementary() -> Path:
+    out = RAW / "analytics"
+    out.mkdir(parents=True, exist_ok=True)
+    f = "114239_nfl_competition_files_published_analytics_final/supplementary_data.csv"
+    _kaggle("competitions", "download", "-c", COMPS["analytics"], "-f", f, "-p", str(out))
+    hit = next(p for p in out.rglob("supplementary_data*") if p.is_file())
+    dest = PARQUET / "analytics"
+    dest.mkdir(parents=True, exist_ok=True)
+    if hit.suffix == ".zip":
+        return zip_to_parquet(hit, dest)[0]
+    df = pl.read_csv(hit, infer_schema_length=100_000, null_values=["NA", ""])
+    target = dest / "supplementary_data.parquet"
+    df.write_parquet(target, compression="zstd")
+    hit.unlink()
+    print(f"  supplementary: {df.height:,} rows, {len(df.columns)} cols")
+    return target
+
+
 def main() -> None:
-    for name in COMPS:
-        print(f"[{name}] downloading")
-        z = download(name)
-        print(f"[{name}] converting {z.name}")
-        zip_to_parquet(z, PARQUET / name)
-    # The analytics zip duplicates the input/output CSVs; keep its supplementary only.
-    pred_zip = next((RAW / "prediction").glob("*.zip"))
-    an_zip = next((RAW / "analytics").glob("*.zip"))
-    print("done. zips kept for re-extraction:", pred_zip.stat().st_size // 2**20, "MB +",
-          an_zip.stat().st_size // 2**20, "MB")
+    download_supplementary()
+    print("[prediction] downloading")
+    z = download("prediction")
+    print(f"[prediction] converting {z.name} ({z.stat().st_size // 2**20} MB)")
+    zip_to_parquet(z, PARQUET / "prediction")
+    print("done")
 
 
 if __name__ == "__main__":

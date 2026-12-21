@@ -18,7 +18,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from ghostsnap.config import FLOW_SIGMA, N_MAX, POSITIONS, ROLES, T_IN, T_OUT_MAX
-from ghostsnap.data.tensorize import N_GLOBAL, N_HIST, N_STATIC
+from ghostsnap.data.featurize import N_GLOBAL, N_HIST, N_STATIC
 
 N_PAIR = 8
 
@@ -85,7 +85,7 @@ class GhostNet(nn.Module):
         self.norm = nn.LayerNorm(d)
         # deterministic decoder: token + time embedding (+ per-agent ball geometry) -> residual
         self.t_emb = nn.Sequential(nn.Linear(64, d), nn.GELU(), nn.Linear(d, d))
-        self.dec = nn.Sequential(nn.Linear(d, d), nn.GELU(), nn.Linear(d, d), nn.GELU(), nn.Linear(d, 2))
+        self.dec = nn.Sequential(nn.Linear(d, d), nn.GELU(), nn.Linear(d, d), nn.GELU(), nn.Linear(d, 3))
         self.decay = nn.Linear(d, 1)  # learned per-agent fade of the constant-velocity prior
         # flow head
         self.f_in = nn.Linear(t_out * 2, d)
@@ -107,20 +107,24 @@ class GhostNet(nn.Module):
         return self.norm(x), pf
 
     def mean(self, tokens, last_vel):
-        """Deterministic displacement [B,N,T,2] in yards."""
+        """Deterministic displacement [B,N,T,2] (yards) and log-variance [B,N,T,1]."""
         T = self.t_out
         t = torch.arange(1, T + 1, device=tokens.device)
         te = self.t_emb(sinusoid(t, 64))  # [T,d]
         h = tokens.unsqueeze(2) + te  # [B,N,T,d]
-        resid = self.dec(h)
+        out = self.dec(h)
+        resid, logvar = out[..., :2], out[..., 2:3]
         tsec = (t.float() / 10.0).view(1, 1, T, 1)
         fade = torch.sigmoid(self.decay(tokens)).unsqueeze(2)  # [B,N,1,1]
         cv = last_vel.unsqueeze(2) * tsec * fade
-        return cv + resid * tsec.clamp(max=3.0)  # residual grows with horizon
+        logvar = logvar + 2 * torch.log(tsec + 0.05)  # variance grows with horizon
+        return cv + resid * tsec.clamp(max=3.0), logvar
 
     def forward(self, hist, static, cats, glob, agent_mask, last_vel):
+        """-> mean [B,N,T,2], logvar [B,N,T,1], tokens [B,N,d], pair feats [B,N,N,P]"""
         tokens, pf = self.encode(hist, static, cats, glob, agent_mask)
-        return self.mean(tokens, last_vel), tokens, pf
+        mean, logvar = self.mean(tokens, last_vel)
+        return mean, logvar, tokens, pf
 
     # ---------------------------------------------------------------- flow head
     def flow_velocity(self, tokens, pf, agent_mask, x_tau, tau):
@@ -168,6 +172,20 @@ def official_rmse(pred: torch.Tensor, target: torch.Tensor, tmask: torch.Tensor)
 def det_loss(pred, target, tmask):
     se = ((pred - target) ** 2).sum(-1) * tmask
     return se.sum() / (2 * tmask.sum().clamp(min=1))
+
+
+def nll_loss(pred, logvar, target, tmask, aux_w: float = 0.8):
+    """Isotropic 2-D Gaussian NLL + auxiliary velocity/acceleration matching (1st-place recipe)."""
+    lv = logvar.squeeze(-1).clamp(-8, 6)
+    se = ((pred - target) ** 2).sum(-1)
+    nll = (0.5 * se * torch.exp(-lv) + lv) * tmask
+    loss = nll.sum() / tmask.sum().clamp(min=1)
+    m1 = tmask[..., 1:] & tmask[..., :-1]
+    dv = ((pred.diff(dim=2) - target.diff(dim=2)) ** 2).sum(-1) * m1
+    m2 = m1[..., 1:] & m1[..., :-1]
+    da = ((pred.diff(n=2, dim=2) - target.diff(n=2, dim=2)) ** 2).sum(-1) * m2
+    aux = dv.sum() / m1.sum().clamp(min=1) * 100 + da.sum() / m2.sum().clamp(min=1) * 100
+    return loss + aux_w * aux
 
 
 assert N_MAX >= 11

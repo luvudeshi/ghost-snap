@@ -17,6 +17,7 @@ dependencies = [
     "pyarrow>=26.0.1",
     "scikit-learn>=1.10.0",
     "scipy>=1.18.1",
+    "six>=1.17.0",
     "torch>=2.16.0",
     "tqdm>=4.70.2",
 ]

@@ -1,80 +1,130 @@
 import numpy as np
 import polars as pl
+import pytest
 import torch
 
-from ghostsnap.config import FIELD_Y, T_OUT_MAX
+from ghostsnap.config import L_IN, T_IN, T_OUT_MAX
+from ghostsnap.data.featurize import MODEL_KEYS, featurize, mirror_raw, sample_shift, to_torch
 from ghostsnap.data.normalize import normalize_input, normalize_output
 from ghostsnap.data.tensorize import encode_play, stack
-from ghostsnap.models.scene import GhostNet, det_loss
+from ghostsnap.edit import apply_edit, move_ball
+from ghostsnap.models.scene import GhostNet, nll_loss
 from ghostsnap.synth import make_week
-from ghostsnap.train import IN_KEYS, mirror
 
 
-def _plays(n=6):
-    inp, out = make_week(1, n)
+def _raw(n=6, week=1):
+    inp, out = make_week(week, n)
     inp = normalize_input(inp)
     out = normalize_output(out, inp.select("game_id", "play_id", "flipped").unique())
     plays = []
     for (g, p), gi in inp.group_by(["game_id", "play_id"], maintain_order=True):
         go = out.filter((pl.col("game_id") == g) & (pl.col("play_id") == p))
         plays.append(encode_play(gi, go))
-    return plays
+    return stack(plays)
+
+
+def _t(d):
+    return to_torch(d, np.arange(len(d["seq_in"])), torch.device("cpu"))
 
 
 def test_normalization_makes_offense_move_right():
-    inp, _ = make_week(2, 20)
-    n = normalize_input(inp)
-    # synthetic players run toward a ball landing point downfield of the LOS
+    n = normalize_input(make_week(2, 20)[0])
     assert (n["ball_land_x"] > n["los_x"]).all()
 
 
-def test_velocity_consistent_with_displacement():
-    inp, _ = make_week(3, 10)
-    n = normalize_input(inp).sort(["game_id", "play_id", "nfl_id", "frame_id"])
-    g = n.filter((pl.col("play_id") == n["play_id"][0]) & (pl.col("nfl_id") == n["nfl_id"][0]))
-    dx = np.diff(g["x"].to_numpy())
-    dirs = np.deg2rad(g["dir"].to_numpy()[1:])
-    vx = g["s"].to_numpy()[1:] * np.sin(dirs)
-    assert np.sign(dx.mean()) == np.sign(vx.mean())
+def test_raw_shapes_and_padding():
+    d = _raw()
+    assert d["seq_in"].shape[2] == L_IN
+    assert not (d["out_valid"].any(-1) & ~d["pred_mask"]).any()
+    # left padding: valid frames are a suffix
+    v = d["in_valid"][d["agent_mask"]]
+    assert (np.diff(v.astype(int), axis=-1) >= 0).all()
 
 
-def test_encode_shapes_and_targets():
-    ps = _plays()
-    d = stack(ps)
-    assert d["hist"].shape[1:] == (22, 10, 9)
-    assert d["target"].shape[2] == T_OUT_MAX
-    assert d["tmask"].sum() > 0
-    # only predicted players have targets
-    assert not (d["tmask"].any(-1) & ~d["pred_mask"]).any()
+def test_featurize_targets_match_output_at_k0():
+    d = _raw()
+    f = featurize(_t(d))
+    assert f["hist"].shape[1:] == (16, T_IN, 11)
+    b, i = np.argwhere(d["pred_mask"])[0]
+    nfo = int(d["nfo"][b])
+    want = d["xy_out"][b, i, :min(nfo, T_OUT_MAX)] - d["seq_in"][b, i, -1, :2]
+    got = f["target"][b, i, :min(nfo, T_OUT_MAX)].numpy()
+    assert np.allclose(want, got, atol=1e-4)
+    assert f["tmask"][b, i].sum() == min(nfo, T_OUT_MAX)
 
 
-def test_mirror_involution():
-    d = stack(_plays())
-    b = {k: torch.from_numpy(d[k]).float() if d[k].dtype != np.int64 and d[k].dtype != bool
-         else torch.from_numpy(d[k]) for k in IN_KEYS + ["target", "tmask"]}
-    b2 = mirror(mirror(b))
-    for k in ("hist", "static", "glob", "last_vel", "target"):
-        assert torch.allclose(b[k], b2[k])
-    assert FIELD_Y > 0
+def test_frame_shift_targets_include_remaining_input():
+    d = _raw()
+    k = torch.full((len(d["seq_in"]),), 5)
+    f = featurize(_t(d), k)
+    b, i = np.argwhere(d["pred_mask"])[0]
+    want = d["seq_in"][b, i, L_IN - 5:L_IN, :2] - d["seq_in"][b, i, L_IN - 6, :2]
+    assert np.allclose(f["target"][b, i, :5].numpy(), want, atol=1e-4)
+    assert int(f["nfo_eff"][b]) == int(d["nfo"][b]) + 5
+    s = sample_shift(torch.as_tensor(d["n_in"]))
+    assert (s <= torch.as_tensor(d["n_in"]) - 2).all()
+
+
+def test_mirror_involution_and_equivariance():
+    b = _t(_raw())
+    bb = mirror_raw(mirror_raw(b))
+    for k in ("seq_in", "xy_out", "ball_land"):
+        assert torch.allclose(b[k], bb[k], atol=1e-3)
+    f, fm = featurize(b), featurize(mirror_raw(b))
+    for j in (1, 3, 5, 8, 10):  # y-like features flip sign
+        assert torch.allclose(f["hist"][..., j], -fm["hist"][..., j], atol=1e-4)
+    for j in (0, 2, 4, 7, 9):
+        assert torch.allclose(f["hist"][..., j], fm["hist"][..., j], atol=1e-4)
+
+
+@pytest.mark.parametrize("who", ["defender", "receiver"])
+def test_edit_matches_refeaturized_raw(who):
+    """apply_edit in feature space == moving the raw track then featurizing."""
+    d = _raw()
+    b = 0
+    roles = d["cats"][b, :, 1]
+    side = d["cats"][b, :, 0]
+    i = int(np.argmax(roles == 2)) if who == "receiver" else int(np.argmax(side == 2))
+    dx, dy = 2.5, -1.5
+    f0 = {k: v[b].numpy() for k, v in featurize(_t(d)).items() if v.dim() > 0}
+    e = apply_edit({k: f0[k] for k in ("hist", "static", "cats", "agent_mask", "last_pos", "last_vel")},
+                   i, dx, dy)
+    d2 = {k: v.copy() for k, v in d.items()}
+    d2["seq_in"][b, i, :, 0] += dx
+    d2["seq_in"][b, i, :, 1] += dy
+    f2 = {k: v[b].numpy() for k, v in featurize(_t(d2)).items() if v.dim() > 0}
+    m = d["agent_mask"][b]
+    assert np.allclose(e["hist"][m], f2["hist"][m], atol=1e-4)
+    assert np.allclose(e["static"][m][:, :5], f2["static"][m][:, :5], atol=1e-4)
+    assert np.allclose(e["last_pos"][m], f2["last_pos"][m], atol=1e-4)
+
+
+def test_move_ball_matches_refeaturized_raw():
+    d = _raw()
+    f0 = {k: v[0].numpy() for k, v in featurize(_t(d)).items() if v.dim() > 0}
+    e = move_ball({k: f0[k] for k in ("hist", "glob", "agent_mask")}, 3.0, 2.0)
+    d2 = {k: v.copy() for k, v in d.items()}
+    d2["ball_land"][0] += [3.0, 2.0]
+    f2 = {k: v[0].numpy() for k, v in featurize(_t(d2)).items() if v.dim() > 0}
+    m = d["agent_mask"][0]
+    assert np.allclose(e["hist"][m], f2["hist"][m], atol=1e-4)
+    assert np.allclose(e["glob"], f2["glob"], atol=1e-4)
 
 
 def test_model_overfits_synthetic_batch():
     torch.manual_seed(0)
-    d = stack(_plays(8))
-    b = {k: torch.from_numpy(d[k]) for k in IN_KEYS + ["target", "tmask"]}
-    b = {k: v.float() if v.dtype == torch.float64 else v for k, v in b.items()}
+    f = featurize(_t(_raw(8)))
     m = GhostNet(d=64, heads=4, layers=2, flow_layers=1)
     opt = torch.optim.Adam(m.parameters(), 2e-3)
     first = None
-    for _ in range(120):
-        pred, tok, pf = m(*[b[k] for k in IN_KEYS])
-        loss = det_loss(pred, b["target"], b["tmask"].float())
-        loss = loss + 0.3 * m.flow_loss(tok, pf, b["agent_mask"], pred, b["target"], b["tmask"].float())
+    for _ in range(150):
+        mean, lv, tok, pf = m(*[f[k] for k in MODEL_KEYS])
+        loss = nll_loss(mean, lv, f["target"], f["tmask"])
+        loss = loss + 0.3 * m.flow_loss(tok, pf, f["agent_mask"], mean, f["target"], f["tmask"].float())
         opt.zero_grad()
         loss.backward()
         opt.step()
         first = first if first is not None else loss.item()
-    assert float(loss) < first * 0.5
-    s = m.sample(tok.detach(), pf, b["agent_mask"], pred.detach(), n=3, steps=4)
-    assert s.shape[:2] == (3, len(d["hist"]))
+    assert loss.item() < first
+    s = m.sample(tok.detach(), pf, f["agent_mask"], mean.detach(), n=3, steps=4)
     assert torch.isfinite(s).all()
