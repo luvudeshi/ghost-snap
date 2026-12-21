@@ -94,6 +94,8 @@ def main() -> None:
     ap.add_argument("--ema", type=float, default=0.999)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--max-minutes", type=float, default=1e9)
+    ap.add_argument("--save-last", action="store_true",
+                    help="keep final EMA weights (no epoch selection on val) - for out-of-fold models")
     a = ap.parse_args()
 
     torch.manual_seed(a.seed)
@@ -140,8 +142,8 @@ def main() -> None:
         log.append({"epoch": ep, "loss": tot / nb, "val_rmse": val})
         print(f"ep {ep:3d} loss {tot / nb:.4f} val_rmse(ema,tta) {val:.4f} "
               f"({(time.time() - t0) / 60:.1f}m)", flush=True)
-        if val < best:
-            best = val
+        if val < best or a.save_last:
+            best = min(best, val)
             torch.save({"state": ema.module.state_dict(), "cfg": {"d": a.d, "layers": a.layers},
                         "val_rmse": val, "args": vars(a)}, ARTIFACTS / f"ghostnet_{a.name}.pt")
         if (time.time() - t0) / 60 > a.max_minutes:
