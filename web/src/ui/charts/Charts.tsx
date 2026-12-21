@@ -261,6 +261,7 @@ export function ReliabilityDiagram({ bins, label, what }: { bins: RelBin[]; labe
   const pts = bins.filter((b) => b.n > 0)
   return (
     <div ref={ref} className="chart">
+      <Legend items={[{ color: C.model, label: 'Outcome model' }, { color: C.dim, label: 'Perfect calibration', dashed: true }]} />
       <div ref={box} className="chart-box" style={{ width: w }}>
         <svg width={w} height={h} role="img" aria-label={label}>
           {[0, 0.25, 0.5, 0.75, 1].map((v) => (
@@ -276,9 +277,6 @@ export function ReliabilityDiagram({ bins, label, what }: { bins: RelBin[]; labe
             </g>
           ))}
           <line x1={sx(0)} y1={sy(0)} x2={sx(1)} y2={sy(1)} stroke={C.dim} strokeDasharray="5 5" />
-          <text x={sx(0.96)} y={sy(0.96) + 16} textAnchor="end" className="tick">
-            perfect calibration
-          </text>
           <polyline points={pts.map((b) => `${sx(b.pred)},${sy(b.obs)}`).join(' ')} fill="none" stroke={C.model} strokeWidth={2} />
           {pts.map((b) => {
             const r = 4 + 7 * Math.sqrt(b.n / nMax)

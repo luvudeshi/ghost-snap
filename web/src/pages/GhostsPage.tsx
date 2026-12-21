@@ -124,7 +124,7 @@ export default function GhostsPage() {
 
           <Legend
             items={[
-              { color: C.model, label: 'Interval above 0: closes better than his ghost' },
+              { color: C.model, label: 'Interval above 0: closes better than the ghost' },
               { color: C.base, label: 'Interval below 0: closes worse' },
               { color: C.neutral, label: 'Interval includes 0' },
             ]}
@@ -200,7 +200,7 @@ function Row({ row, domain }: { row: RankedRow; domain: [number, number] }) {
         <div className="interval-cell">
           <IntervalBar value={row.cog_shrunk} lo={lo} hi={hi} domain={domain} side={intervalSide(row)} />
           <span className="dim">
-            {signed(lo, 1)}…{signed(hi, 1)}
+            {signed(lo)} to {signed(hi)}
           </span>
         </div>
       </td>

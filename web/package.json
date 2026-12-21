@@ -8,7 +8,10 @@
     "build": "tsc -p tsconfig.json && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "mock": "tsx scripts/make_mock_plays.ts"
+    "mock": "tsx scripts/make_mock_plays.ts",
+    "sync-docs": "node -e \"const f=require('fs');if(f.existsSync('../docs/method.md'))f.copyFileSync('../docs/method.md','src/content/method.md')\"",
+    "prebuild": "npm run sync-docs",
+    "predev": "npm run sync-docs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
