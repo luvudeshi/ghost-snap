@@ -4,6 +4,8 @@ import { useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 
 gsap.registerPlugin(ScrollTrigger)
+// Reveals follow wall-clock time, so they finish even if frames are dropped.
+gsap.ticker.lagSmoothing(0)
 
 const BEATS = [
   { k: '01', big: <>Every pass play hides a <em>second play</em>: the one a league-average defense would have run.</>, sub: 'Ghost Snap learns how defenders move while the ball is in the air from every 2023 pass play.' },
@@ -16,14 +18,15 @@ export default function StoryPage() {
   const root = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.utils.toArray<HTMLElement>('.story-section').forEach((el) => {
+      gsap.utils.toArray<HTMLElement>('.story-section').forEach((el, i) => {
+        // The hero animates on load; later beats reveal as they scroll into view.
         gsap.from(el.querySelectorAll('.reveal'), {
           opacity: 0,
           y: 40,
           stagger: 0.12,
           duration: 0.9,
           ease: 'power3.out',
-          scrollTrigger: { trigger: el, scroller: root.current, start: 'top 75%' },
+          ...(i === 0 ? { delay: 0.2 } : { scrollTrigger: { trigger: el, scroller: root.current, start: 'top 80%', once: true } }),
         })
       })
     }, root)

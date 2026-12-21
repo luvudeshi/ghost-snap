@@ -187,7 +187,8 @@ export const useWhatIf = create<WhatIfState>()((set) => ({
   statusMessage: null,
   log: [],
   select: (selectedId) => set({ selectedId }),
-  applyEdit: (e) => set((s) => ({ edits: { ...s.edits, [e.nfl_id]: e } })),
+  applyEdit: (e) =>
+    set((s) => ([e.x, e.y, e.o].every(Number.isFinite) ? { edits: { ...s.edits, [e.nfl_id]: e } } : {})),
   setPrediction: (prediction) => set({ prediction, status: prediction ? 'ready' : 'idle' }),
   setStatus: (status, statusMessage = null) => set({ status, statusMessage }),
   pushLog: (e) => set((s) => ({ log: [e, ...s.log].slice(0, 30) })),

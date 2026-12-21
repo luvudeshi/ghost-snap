@@ -12,14 +12,15 @@ interface DofLike {
 
 /**
  * Post stack: screen-space ambient occlusion (N8AO), bloom, depth of field
- * (only during camera flights and in cinematic mode), ACES filmic tone mapping,
- * SMAA and a vignette. Lower qualities drop AO and DOF.
+ * (mounted only in cinematic mode, where it deepens further during camera
+ * flights), ACES filmic tone mapping, SMAA and a vignette. Lower qualities drop
+ * AO and DOF.
  */
-export function PostFX({ quality, getCinematic }: { quality: Quality; getCinematic: () => boolean }) {
+export function PostFX({ quality, cinematic, getCinematic }: { quality: Quality; cinematic: boolean; getCinematic: () => boolean }) {
   const dof = useRef<DofLike | null>(null)
   useFrame((_, dt) => {
     if (!dof.current) return
-    const target = getCinematic() ? 5 : 0
+    const target = getCinematic() ? 6 : 2.5
     dof.current.bokehScale += (target - dof.current.bokehScale) * damp(3, dt)
   })
 
@@ -32,17 +33,24 @@ export function PostFX({ quality, getCinematic }: { quality: Quality; getCinemat
       </EffectComposer>
     )
   }
+  const ao = <N8AO halfRes aoRadius={1.6} distanceFalloff={0.8} intensity={quality === 'high' ? 2.6 : 2} quality={quality === 'high' ? 'medium' : 'performance'} />
+  const bloom = <Bloom mipmapBlur luminanceThreshold={0.92} luminanceSmoothing={0.18} intensity={quality === 'high' ? 1.05 : 0.85} radius={0.78} />
+  if (cinematic) {
+    return (
+      <EffectComposer multisampling={0}>
+        {ao}
+        {bloom}
+        <DepthOfField ref={dof as never} target={focusPoint} focusRange={14} bokehScale={0} resolutionScale={0.5} />
+        <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+        <SMAA />
+        <Vignette offset={0.24} darkness={0.75} />
+      </EffectComposer>
+    )
+  }
   return (
     <EffectComposer multisampling={0}>
-      <N8AO halfRes aoRadius={1.6} distanceFalloff={0.8} intensity={quality === 'high' ? 2.6 : 2} quality={quality === 'high' ? 'medium' : 'performance'} />
-      <Bloom mipmapBlur luminanceThreshold={0.92} luminanceSmoothing={0.18} intensity={quality === 'high' ? 1.05 : 0.85} radius={0.78} />
-      <DepthOfField
-        ref={dof as never}
-        target={focusPoint}
-        focusRange={12}
-        bokehScale={0}
-        resolutionScale={quality === 'high' ? 0.75 : 0.5}
-      />
+      {ao}
+      {bloom}
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       <SMAA />
       <Vignette offset={0.28} darkness={0.68} />

@@ -52,7 +52,6 @@ export function Athlete(props: AthleteProps) {
     const durations = {} as Record<Gait, number>
     for (const g of GAITS) {
       const a = mixer.clipAction(asset.clips[g])
-      a.play()
       a.setEffectiveWeight(g === 'idle' ? 1 : 0)
       a.timeScale = 0 // time is driven manually (phase-synced blending)
       actions[g] = a
@@ -79,14 +78,15 @@ export function Athlete(props: AthleteProps) {
     return { model, mixer, actions, durations, materials, meshes }
   }, [asset, variant, player.side])
 
-  useEffect(
-    () => () => {
+  // (Re)start the clips in an effect so StrictMode's mount/unmount/mount cycle
+  // in development does not leave the mixer stopped (bind pose).
+  useEffect(() => {
+    for (const g of GAITS) actions[g].play()
+    return () => {
       mixer.stopAllAction()
-      mixer.uncacheRoot(model)
       new Set(Object.values(materials)).forEach((m) => m.dispose())
-    },
-    [mixer, model, materials],
-  )
+    }
+  }, [mixer, actions, materials])
 
   // Body scale from height (inches → yards) and a little width from weight.
   const scale = useMemo(() => {

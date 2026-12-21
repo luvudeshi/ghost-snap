@@ -63,6 +63,12 @@ export function WhatIfLab({ play, mode, onEdit }: { play: PlayData; mode: GizmoM
     if (selectedId === null) return
     const cur = currentEdit(selectedId)
     if (!cur) return
+    // Never let a bad gizmo state (e.g. a detached proxy) produce NaN edits.
+    if (!Number.isFinite(proxy.position.x) || !Number.isFinite(proxy.position.z) || !Number.isFinite(proxy.rotation.y)) {
+      proxy.position.set(cur.x, 0, cur.y)
+      proxy.rotation.set(0, headingToYaw(cur.o), 0)
+      return
+    }
     proxy.position.x = clamp(proxy.position.x, -2, 122)
     proxy.position.z = clamp(proxy.position.z, -2, 55.3)
     proxy.position.y = 0
@@ -76,6 +82,7 @@ export function WhatIfLab({ play, mode, onEdit }: { play: PlayData; mode: GizmoM
     const before = dragStart.current
     dragStart.current = null
     if (!after || !before) return
+    if (![after.x, after.y, after.o, before.x, before.y, before.o].every(Number.isFinite)) return
     if (Math.abs(after.x - before.x) < 1e-3 && Math.abs(after.y - before.y) < 1e-3 && Math.abs(after.o - before.o) < 1e-2) return
     const { game_id, play_id, throw_frame } = play.meta
     const ev: WhatIfEditEvent = {
@@ -107,11 +114,21 @@ export function WhatIfLab({ play, mode, onEdit }: { play: PlayData; mode: GizmoM
     simT.current = Math.min(end, simT.current + Math.min(dt, 0.1) * play.meta.fps * 0.8)
   })
 
+  // Frame the defense at the throw (centroid of defenders and the landing spot).
   const target = useMemo(() => {
     const b = play.meta.ball_land
-    const qb = play.players.find((p) => p.role === 'Passer')
-    const q = qb ? throwState(play, qb.nfl_id) : null
-    return new THREE.Vector3(q ? (q.x + b.x) / 2 : b.x, 0, q ? (q.y + b.y) / 2 : b.y)
+    let x = b.x
+    let y = b.y
+    let n = 1
+    for (const p of play.players) {
+      if (p.side !== 'D') continue
+      const s = throwState(play, p.nfl_id)
+      if (!s) continue
+      x += s.x
+      y += s.y
+      n++
+    }
+    return new THREE.Vector3(x / n, 0, y / n)
   }, [play])
 
   return (
@@ -131,7 +148,7 @@ export function WhatIfLab({ play, mode, onEdit }: { play: PlayData; mode: GizmoM
         play={scenePlay}
         getT={() => simT.current}
         getRealT={() => play.meta.throw_frame}
-        getLayers={() => ({ ghosts: showGhosts, ribbons: showGhosts, cloud: showGhosts })}
+        getLayers={() => ({ ghosts: showGhosts, ribbons: showGhosts, realRibbons: false, cloud: showGhosts })}
         getOverride={(id) => {
           const e = useWhatIf.getState().edits[id]
           return e ? { x: e.x, y: e.y, o: e.o } : undefined
@@ -144,6 +161,7 @@ export function WhatIfLab({ play, mode, onEdit }: { play: PlayData; mode: GizmoM
       {Object.values(edits).map((e) => (
         <EditTrace key={e.nfl_id} edit={e} />
       ))}
+      <primitive object={proxy} />
       {selectedId !== null && proxyReady && (
         <TransformControls
           object={proxy}
@@ -188,7 +206,7 @@ function InitialCamera({ target }: { target: THREE.Vector3 }) {
   useFrame(({ camera }) => {
     if (done.current) return
     done.current = true
-    camera.position.set(target.x - 6, 34, target.z + 38)
+    camera.position.set(target.x - 4, 42, target.z + 40)
     camera.lookAt(target)
   })
   return null

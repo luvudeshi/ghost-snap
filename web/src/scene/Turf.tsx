@@ -32,8 +32,8 @@ export function Turf({ quality }: { quality: Quality }) {
           <MeshReflectorMaterial
             map={map}
             roughnessMap={wet}
-            resolution={quality === 'high' ? 1024 : 512}
-            blur={quality === 'high' ? [320, 90] : [200, 60]}
+            resolution={quality === 'high' ? 512 : 256}
+            blur={quality === 'high' ? [160, 50] : [90, 30]}
             mixBlur={1}
             mixStrength={1.6}
             mixContrast={1.1}

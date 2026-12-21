@@ -89,12 +89,15 @@ export function sweepProfile(profile: Profile, params = loopParams()): THREE.Buf
     const [d0, h0] = profile[p]
     const [d1, h1] = profile[p + 1]
     const base = pos.length / 3
+    // uv.x follows arc length so textures are not squashed on the corners.
+    const pts = params.map(([si, f]) => [evalSeg(si, f, d0), evalSeg(si, f, d1)] as const)
+    const cum = [0]
+    for (let j = 1; j < n; j++) cum.push(cum[j - 1] + Math.hypot(pts[j][0].x - pts[j - 1][0].x, pts[j][0].y - pts[j - 1][0].y))
+    const total = cum[n - 1] || 1
     for (let j = 0; j < n; j++) {
-      const [si, f] = params[j]
-      const a = evalSeg(si, f, d0)
-      const b = evalSeg(si, f, d1)
+      const [a, b] = pts[j]
       pos.push(a.x, h0, a.y, b.x, h1, b.y)
-      uv.push(j / (n - 1), p / (profile.length - 1), j / (n - 1), (p + 1) / (profile.length - 1))
+      uv.push(cum[j] / total, p / (profile.length - 1), cum[j] / total, (p + 1) / (profile.length - 1))
     }
     for (let j = 0; j < n - 1; j++) {
       const a = base + j * 2

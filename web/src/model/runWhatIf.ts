@@ -83,12 +83,17 @@ export async function runWhatIf(e: WhatIfEditEvent, play: PlayData): Promise<voi
     if (epa0 !== null && epa1 !== null) stats['Expected EPA'] = `${signed(epa1)} (${signed(epa1 - epa0)})`
     stats['Inference'] = `${r.ms.toFixed(0)} ms · ${r.samples.length} samples · ${r.backend}`
     const far = list.some((ed) => Math.hypot(ed.dx, ed.dy) > 6)
+    const predRows = new Set(play.players.filter((p) => p.predicted).map((p) => p.model_row))
+    const contextOnly = list.length > 0 && list.every((ed) => ed.target !== 'ball' && !predRows.has(ed.target))
+    useWhatIf.getState().setStatus('running', null)
     useWhatIf.getState().setPrediction({
       ...tracks(play, r, start),
       stats,
       note: far
         ? 'Large edit (> 6 yd): outside most of the training data, so read these numbers as rough.'
-        : 'Model estimates from 2023 tracking data; deltas vs the unedited play.',
+        : contextOnly
+          ? 'This defender is not one of the players the model tracks while the ball is in the air (he was not in the play\'s coverage), so moving him only changes the context for the others. Expect small effects; try a defender with a glowing cloud.'
+          : 'Model estimates from 2023 tracking data; deltas vs the unedited play.',
     })
   } catch (err) {
     if (my === seq) useWhatIf.getState().setStatus('error', String(err))

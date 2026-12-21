@@ -1,8 +1,8 @@
 import { Lightformer, Environment, Sparkles } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
+import type React from 'react'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { CENTER_Y } from '../lib/field'
 import type { Quality } from '../state/store'
 import { BOWL, BOWL_PROFILE, RIBBON, SEATING, evalSeg, loopByArcLength, loopParams, sweepProfile } from './stadiumGeometry'
@@ -62,17 +62,16 @@ void main() {
 }
 `
 
-const CROWD_FILL: Record<Quality, number> = { high: 0.62, medium: 0.34, low: 0.14 }
+const CROWD_FILL: Record<Quality, number> = { high: 0.5, medium: 0.3, low: 0.14 }
 const PALETTE = ['#1d2433', '#2b3242', '#3a3f4f', '#6b2b2b', '#8a6d3b', '#28466e', '#d4d8e0', '#46302a', '#1f5f63', '#8c8f99', '#b8502f', '#0f1218']
 
 function Crowd({ quality }: { quality: Quality }) {
   const ref = useRef<THREE.InstancedMesh>(null)
   const { geometry, count, matrices } = useMemo(() => {
-    const body = new THREE.BoxGeometry(0.46, 0.62, 0.32)
-    body.translate(0, 0.31, 0)
-    const head = new THREE.BoxGeometry(0.22, 0.24, 0.22)
-    head.translate(0, 0.76, 0)
-    const g = mergeGeometries([body.toNonIndexed(), head.toNonIndexed()])!
+    // One tapered box per spectator (8 verts / 12 tris) keeps 20k+ fans cheap.
+    const g = new THREE.CylinderGeometry(0.16, 0.25, 0.9, 4, 1)
+    g.rotateY(Math.PI / 4)
+    g.translate(0, 0.45, 0)
     let seed = 1234567
     const rnd = () => {
       seed = (seed * 16807) % 2147483647
@@ -194,7 +193,7 @@ function RibbonBoard() {
       fragmentShader: /* glsl */ `
         uniform sampler2D uMap; uniform float uTime; varying vec2 vUv;
         void main(){
-          vec2 uv = vec2(vUv.x * 7.0 - uTime * 0.04, vUv.y);
+          vec2 uv = vec2((1.0 - vUv.x) * 7.0 - uTime * 0.04, vUv.y);
           vec3 c = texture2D(uMap, uv).rgb;
           float px = step(0.18, fract(vUv.x * 2600.0)) * step(0.18, fract(vUv.y * 22.0));
           c = pow(c, vec3(2.2)) * (0.55 + 0.45 * px) * 3.2;
@@ -263,12 +262,9 @@ varying float vAlong;
 varying vec3 vNormalW;
 varying vec3 vViewW;
 varying vec3 vPosW;
-float hash(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,37.719))) * 43758.5453); }
+// Cheap drifting dust: two sine lattices instead of 3-D value noise.
 float vnoise(vec3 p){
-  vec3 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
-  float n000 = hash(i), n100 = hash(i+vec3(1,0,0)), n010 = hash(i+vec3(0,1,0)), n110 = hash(i+vec3(1,1,0));
-  float n001 = hash(i+vec3(0,0,1)), n101 = hash(i+vec3(1,0,1)), n011 = hash(i+vec3(0,1,1)), n111 = hash(i+vec3(1,1,1));
-  return mix(mix(mix(n000,n100,f.x), mix(n010,n110,f.x), f.y), mix(mix(n001,n101,f.x), mix(n011,n111,f.x), f.y), f.z);
+  return 0.5 + 0.25 * sin(p.x * 1.7 + sin(p.y * 1.3 + p.z)) + 0.25 * sin(p.z * 2.1 + sin(p.x * 0.9 - p.y * 1.1));
 }
 void main() {
   float facing = abs(dot(normalize(vNormalW), normalize(vViewW)));
@@ -312,7 +308,7 @@ function LightTowers({ quality }: { quality: Quality }) {
       towers.map((t) => {
         const dir = new THREE.Vector3().subVectors(t.aim, t.bank)
         const len = dir.length()
-        const g = new THREE.CylinderGeometry(2.6, 26, len, 40, 1, true)
+        const g = new THREE.CylinderGeometry(2.6, 26, len, 24, 1, true)
         g.translate(0, -len / 2, 0) // top at the origin, pointing -Y
         const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir.clone().normalize())
         return { g, q, pos: t.bank.clone() }
@@ -362,7 +358,8 @@ function LightTowers({ quality }: { quality: Quality }) {
           </mesh>
         </group>
       ))}
-      <instancedMesh ref={lampsRef} args={[undefined, undefined, lampCount]} frustumCulled={false}>
+      {/* Lamps skip the turf reflection: sharp bright grids read as artifacts on wet grass. */}
+      <instancedMesh ref={lampsRef} args={[undefined, undefined, lampCount]} frustumCulled={false} layers={NO_REFLECT_LAYER}>
         <circleGeometry args={[0.55, 16]} />
         <meshBasicMaterial color={new THREE.Color('#eaf2ff').multiplyScalar(14)} toneMapped={false} />
       </instancedMesh>
@@ -416,7 +413,7 @@ function Lighting({ quality }: { quality: Quality }) {
     key.current.target.position.copy(FIELD_CENTER)
     key.current.target.updateMatrixWorld()
   }, [])
-  const shadowSize = quality === 'high' ? 4096 : 2048
+  const shadowSize = quality === 'high' ? 2048 : 1024
   return (
     <>
       <hemisphereLight args={['#33466e', '#0c1a10', 0.55]} />
@@ -450,16 +447,29 @@ function Lighting({ quality }: { quality: Quality }) {
 
 /* ------------------------------------------------------------------ stadium */
 
+/** Layer for heavy geometry the main camera sees but the turf reflection skips. */
+export const NO_REFLECT_LAYER = 1
+
+function NoReflect({ children }: { children: React.ReactNode }) {
+  const ref = useRef<THREE.Group>(null)
+  useLayoutEffect(() => {
+    ref.current?.traverse((o) => o.layers.set(NO_REFLECT_LAYER))
+  })
+  return <group ref={ref}>{children}</group>
+}
+
 export function Stadium({ quality }: { quality: Quality }) {
   return (
     <group>
       <color attach="background" args={['#020308']} />
       <fogExp2 attach="fog" args={['#070b16', 0.0032]} />
-      <Sky />
+      <NoReflect>
+        <Sky />
+        <Bowl />
+        <Crowd quality={quality} />
+      </NoReflect>
       <Lighting quality={quality} />
       <Turf quality={quality} />
-      <Bowl />
-      <Crowd quality={quality} />
       <RibbonBoard />
       <LightTowers quality={quality} />
       {quality === 'high' && (

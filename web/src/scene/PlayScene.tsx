@@ -10,6 +10,8 @@ import { GHOST_COLOR, KIT } from './players/teamStyle'
 export interface Layers {
   ghosts: boolean
   ribbons: boolean
+  /** Tracked-player ribbons (default: same as `ribbons`). */
+  realRibbons?: boolean
   cloud: boolean
 }
 
@@ -93,7 +95,7 @@ export function PlayScene(props: PlaySceneProps) {
         colors={RIBBON_COLORS}
         getVisible={() => {
           const l = getLayers()
-          return { real: l.ribbons, ghost: l.ribbons && l.ghosts }
+          return { real: l.realRibbons ?? l.ribbons, ghost: l.ribbons && l.ghosts }
         }}
       />
       <ProbabilityCloud play={play} getT={getT} getVisible={() => getLayers().cloud} />

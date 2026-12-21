@@ -22,7 +22,7 @@ Method details: [docs/method.md](docs/method.md).
 | Outcome model (P complete / INT / yards) | ✅ held-out Brier 0.122 (separation-only baseline: 0.182) |
 | Expected-points model (nflverse 2016–22) | ✅ done |
 | In-browser inference (ONNX Runtime Web worker) | ✅ live, ~1 s per re-simulation; TS ↔ Python parity tests (21) pass |
-| 3D app: Theater, What-If, Story, Ghosts, Evidence | 🟡 Theater + What-If live; drag-to-edit gizmo being fixed; other pages in progress |
+| 3D app: Theater, What-If, Story, Ghosts, Evidence | 🟡 Theater (4 cameras) + What-If (drag/rotate a defender → live re-simulation, Δ completion / Δ EPA) live; Ghosts + Evidence pages still placeholders |
 | Official Kaggle BDB 2026 late-submission score | ✅ first submission (early 0.80-val checkpoint): **private RMSE 0.723** ([notebook](https://www.kaggle.com/code/luvudeshi/ghostsnap-submit)); improved models to be resubmitted |
 | Closing Over Ghost leaderboard, conformal coverage, final test-week report | ⏳ next |
 

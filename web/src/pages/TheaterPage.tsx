@@ -98,7 +98,7 @@ export default function TheaterPage() {
 
   return (
     <div className="page">
-      <SceneCanvas getCinematic={getCinematic}>
+      <SceneCanvas cinematic={layers.cinematic} getCinematic={getCinematic}>
         {play && (
           <>
             <PlaybackClock />

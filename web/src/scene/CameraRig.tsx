@@ -20,7 +20,7 @@ export function CameraRig({ play, getT }: { play: PlayData; getT: () => number }
   const size = useThree((s) => s.size)
   const mode = usePlayback((s) => s.camera)
   const cur = useRef<Pose | null>(null)
-  const flight = useRef<{ from: Pose; p: number; lift: number } | null>(null)
+  const flight = useRef<{ from: Pose; p: number; lift: number; tween: gsap.core.Tween } | null>(null)
   const prevMode = useRef<CameraMode>(mode)
   const centroid = useRef({ x: 60, y: 26.67 })
 
@@ -55,20 +55,23 @@ export function CameraRig({ play, getT }: { play: PlayData; getT: () => number }
     const from: Pose = { pos: [...cur.current.pos], target: [...cur.current.target], fov: cur.current.fov }
     const pov = mode === 'pov' || prevMode.current === 'pov'
     prevMode.current = mode
-    const f = { from, p: 0, lift: pov ? 3 : 14 }
-    flight.current = f
-    usePlayback.getState().setFlying(true)
-    const tween = gsap.to(f, {
+    const f = { from, p: 0, lift: pov ? 3 : 14 } as { from: Pose; p: number; lift: number; tween: gsap.core.Tween }
+    // The GSAP tween supplies the easing; it is stepped from the render loop so
+    // flights stay in sync with rendered frames (and with throttled tabs).
+    f.tween = gsap.to(f, {
       p: 1,
       duration: pov ? 1.4 : 1.8,
       ease: 'power2.inOut',
+      paused: true,
       onComplete: () => {
         if (flight.current === f) flight.current = null
         usePlayback.getState().setFlying(false)
       },
     })
+    flight.current = f
+    usePlayback.getState().setFlying(true)
     return () => {
-      tween.kill()
+      f.tween.kill()
     }
   }, [mode, play])
 
@@ -78,6 +81,10 @@ export function CameraRig({ play, getT }: { play: PlayData; getT: () => number }
     const want = desired()
     if (!cur.current) cur.current = want
     const c = cur.current
+    if (flight.current) {
+      const tw = flight.current.tween
+      tw.time(Math.min(tw.duration(), tw.time() + Math.min(dt, 0.05)))
+    }
     if (flight.current) {
       const b = blendPose(flight.current.from, want, flight.current.p, flight.current.lift)
       c.pos = b.pos

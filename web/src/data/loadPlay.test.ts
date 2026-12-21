@@ -44,3 +44,14 @@ describe('validatePlay', () => {
     expect(n.ghosts![id][0]).toEqual([f[0], f[1]])
   })
 })
+
+describe('useWhatIf.applyEdit', () => {
+  it('ignores non-finite edits', async () => {
+    const { useWhatIf } = await import('../state/store')
+    useWhatIf.getState().reset()
+    useWhatIf.getState().applyEdit({ nfl_id: 1, x: NaN, y: 2, o: 0, x0: 1, y0: 2, o0: 0 })
+    expect(useWhatIf.getState().edits).toEqual({})
+    useWhatIf.getState().applyEdit({ nfl_id: 1, x: 3, y: 2, o: 0, x0: 1, y0: 2, o0: 0 })
+    expect(useWhatIf.getState().edits[1].x).toBe(3)
+  })
+})
