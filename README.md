@@ -10,7 +10,7 @@ Runs entirely in your browser (no server): 3D replays of held-out 2023 plays and
 Ghost Snap is a generative "what-if" engine for NFL pass plays. A scene transformer trained on 2023 Next Gen Stats tracking data predicts where the targeted receiver and every coverage defender go while the ball is in the air, then a flow-matching head samples many plausible, mutually consistent futures. In a cinematic 3D stadium you can:
 
 - **Replay** any held-out 2023 pass with each defender's **ghost** — the league-average path from the same throw-moment state — as a hologram next to the real player.
-- **Edit the play at the throw** — drag a defender, change his speed or heading, or move the catch point — and watch the play re-simulate **live in your browser** (ONNX + WebGPU, no server), with Δ completion probability, Δ expected yards and Δ EPA.
+- **Edit the play at the throw** — drag a defender, change his speed or heading, or move the catch point — and watch the play re-simulate **live in your browser** (ONNX Runtime Web on WebAssembly, no server), with Δ completion probability, Δ expected yards and Δ EPA.
 - See the **Closing Over Ghost** leaderboard: which defenders consistently beat (or lose to) their ghost, with shrinkage, confidence intervals and reliability tests.
 - Check the **Evidence**: held-out test-week accuracy vs baselines, calibrated (conformal) uncertainty, counterfactual sanity tests, and an official Kaggle BDB 2026 leaderboard score.
 
