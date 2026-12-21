@@ -1,21 +1,27 @@
 {
  "definition": "COG = ghost distance to catch point at arrival - real distance (yards). Positive = closed better than the league-average ghost.",
- "n_rows": 7332,
- "n_defenders": 509,
+ "n_rows": 31937,
+ "n_defenders": 716,
  "min_plays_leaderboard": 20,
  "prior": {
-  "sigma2_within": 2.0482412789826436,
-  "tau2_between": 0.061982333589138947,
-  "league_mean": -0.015355486321922003,
-  "prior_plays_equiv": 33.04556573425872
+  "sigma2_within": 1.456270129537671,
+  "tau2_between": 0.022464674209133027,
+  "league_mean": -0.040457828194518854,
+  "prior_plays_equiv": 64.82489423085528
  },
  "split_half": {
-  "n_players": 126,
-  "r_half": 0.23238519264436364,
-  "spearman_brown": 0.3771307770190393
+  "n_players": 345,
+  "r_half": 0.3720129796528365,
+  "spearman_brown": 0.5422878430012634
  },
  "forward_test": {
-  "n_players": 0
+  "n_players": 220,
+  "r": 0.004530480358221255,
+  "ci95": [
+   -0.11723623080040921,
+   0.1275044537353394
+  ],
+  "note": "negative r = defenders who beat their ghost early allow fewer completions later"
  },
- "league_mean_cog": -0.015355486321922003
+ "league_mean_cog": -0.040457828194518854
 }

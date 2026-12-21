@@ -37,6 +37,9 @@ At the moment the ball arrives: receiver–ball distance, nearest/second-nearest
 ## Closing Over Ghost (COG)
 For each coverage defender on each targeted pass: **COG = ghost distance − real distance** to the catch point at arrival, where the ghost comes from an **out-of-fold** model (three folds by week). Per-defender **empirical-Bayes shrinkage** (normal–normal model; posterior SD √(1/(n/σ² + 1/τ²)) as the standard error), **split-half reliability** (odd vs even weeks, Spearman-Brown), and a **forward test**: does early-season COG predict late-season completions allowed?
 
+### COG results (2023, out-of-fold)
+31,937 defender-plays, 716 defenders, 379 with ≥ 20 plays. Between-player spread is small relative to play-to-play noise (prior worth ~65 plays), so ranks are heavily shrunk. Split-half reliability is 0.54 (Spearman–Brown): COG is a moderately stable trait. The forward test is null: early-season COG does not predict completion rate allowed later (r = 0.00, 95% CI −0.12 to 0.13, 220 defenders). COG measures how a defender *moves* relative to league-average expectation, not proven coverage value.
+
 ## Counterfactual sanity checks (automated)
 Moving the defender nearest the catch point 2 yards toward it at the throw should, on average, reduce his arrival distance and the completion probability; moving him away should do the opposite. Mirror symmetry and physical plausibility (sample speeds vs real speeds) are also checked. Results are on the Evidence page.
 
@@ -45,3 +48,4 @@ Moving the defender nearest the catch point 2 yards toward it at the throw shoul
 - What-ifs far from the data the model has seen are flagged and should be read as rough.
 - Completion probability is conditional on the arrival geometry; ball placement, catch skill and contact are not modelled.
 - Results are on one season (2023) of public tracking data.
+- COG has not been shown to predict future completions allowed (forward test null); read it as a movement tendency, not a grade.

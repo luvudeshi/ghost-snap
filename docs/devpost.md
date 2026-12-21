@@ -29,13 +29,13 @@ Ghost Snap is a generative "what-if" engine for NFL pass plays, in a cinematic 3
 | Uncertainty calibration | conformal 50/80/90% bands cover **50.0 / 80.3 / 90.1%** |
 | Sample realism | 99th-percentile sample speed 10.9 yd/s vs 10.0 yd/s real |
 | Completion model | Brier **0.122** vs 0.182 separation-only baseline |
-| Counterfactual sanity | moving the nearest defender 2 yd closer at the throw lowers P(complete) in **78%** of plays (−9.5 pts on average); 2 yd farther raises it in 75% |
-| COG reliability | split-half ⟨r⟩, forward test ⟨…⟩ |
+| Counterfactual sanity | moving the nearest defender 2 yd closer at the throw lowers P(complete) in **77%** of plays (−10.4 pts on average); 2 yd farther raises it in 75% |
+| COG reliability | split-half **0.54** (Spearman–Brown, 345 defenders); forward test: early-season COG does **not** predict completions allowed later (r = 0.00, 95% CI −0.12 to 0.13), so we present COG as a stable *movement* trait, not proven coverage value |
 
 ## Challenges
 - **Making samples believable.** The raw generative samples jittered frame to frame (implied speeds of 28 yd/s). Projecting deviations onto a low-frequency basis that is anchored at the throw fixed it *and* cut best-of-16 error from 0.56 to 0.31 yd.
 - **Running the model in a browser.** Edits are applied directly in the model's input space, in both Python and TypeScript, with golden tests, so the browser never needs the full feature pipeline.
-- **Honesty under shrinkage.** Per-defender COG is noisy (about 33 plays of prior weight), so we shrink, show posterior intervals and report the reliability we actually measured.
+- **Honesty under shrinkage.** Per-defender COG is noisy (the prior is worth about 65 plays), so we shrink, show posterior intervals and report the reliability we actually measured.
 
 ## What we learned
 A model that is right on average is not enough to support a what-if. It also has to move in the right *direction* when you change the inputs, so we test that directly.

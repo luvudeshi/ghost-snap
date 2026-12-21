@@ -277,10 +277,20 @@ function ForwardTest({ ft }: { ft: Record<string, unknown> }) {
       {isNum(s.n) ? ` across ${int(s.n)} players` : ''} (negative is good). {verdict}
       {s.extras.length > 0 && (
         <dl className="kv">
-          {s.extras.map(([k, v]) => (
+          {s.extras.filter(([k]) => k !== 'note').map(([k, v]) => (
             <div key={k}>
               <dt>{metricName(k)}</dt>
-              <dd>{isNum(v) ? (Number.isInteger(v) ? int(v) : fmt(v, 3)) : typeof v === 'string' ? v : JSON.stringify(v)}</dd>
+              <dd>
+                {isNum(v)
+                  ? Number.isInteger(v)
+                    ? int(v)
+                    : fmt(v, 3)
+                  : typeof v === 'string'
+                    ? v
+                    : Array.isArray(v) && v.length === 2 && v.every(isNum)
+                      ? `${signed(v[0] as number, 2)} to ${signed(v[1] as number, 2)}`
+                      : JSON.stringify(v)}
+              </dd>
             </div>
           ))}
         </dl>

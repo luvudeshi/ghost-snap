@@ -26,8 +26,8 @@ Method details: [docs/method.md](docs/method.md).
 | Official Kaggle BDB 2026 late-submission score | ✅ **private RMSE 0.594** (single model trained on weeks 1–14; first draft scored 0.723). Full-season ensemble in training |
 | Calibrated uncertainty | ✅ adaptive split-conformal: 50/80/90% bands cover 50.0/80.3/90.1% on held-out weeks |
 | Physical plausibility of samples | ✅ smooth sample projection: sample speed p99 10.9 yd/s vs 10.0 real (raw flow: 28.9) |
-| Counterfactual sanity test | ✅ moving the nearest defender 2 yd closer at the throw lowers P(complete) in 78% of plays (mean −9.5 pts) |
-| Closing Over Ghost leaderboard | 🟡 out-of-fold models training (3 folds by week) |
+| Counterfactual sanity test | ✅ moving the nearest modelled defender 2 yd closer at the throw lowers P(complete) in 77% of plays (mean −10.4 pts); 2 yd farther raises it in 75% |
+| Closing Over Ghost leaderboard | ✅ out-of-fold ghosts (3 week-folds): 31,937 defender-plays, 716 defenders, 379 ranked (≥20 plays). Split-half reliability 0.54 (Spearman–Brown). Forward test is a null: early-season COG does not predict completion rate allowed later (r = 0.00, 95% CI −0.12 to 0.13) |
 
 ## Repository
 ```

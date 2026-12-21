@@ -11,5 +11,5 @@ rm -f $W/data/plays/*.json
 cp artifacts/web/plays/*.json $W/data/plays/
 cp artifacts/web/models/*.onnx $W/models/
 cp artifacts/report_$N.json $W/models/report.json
-cp artifacts/outcome_report.json $W/models/
+cp artifacts/outcome_report.json artifacts/cog_report.json artifacts/cog_leaderboard.json $W/models/
 echo PUBLISHED $N

@@ -97,29 +97,29 @@
  "samples": {
   "n_plays": 300,
   "n_samples": 16,
-  "rmse_sample_mean": 0.60394254745782,
-  "minADE16": 0.2560489194950846,
-  "meanADE16": 0.6355768247736707,
+  "rmse_sample_mean": 0.5974010165410683,
+  "minADE16": 0.26059449412656355,
+  "meanADE16": 0.6386126559963622,
   "ade_det": 0.3233934227949306
  },
  "plausibility": {
   "real_speed_p99": 10.030438423156738,
-  "sample_speed_p99": 10.898670196533203,
+  "sample_speed_p99": 10.892704963684082,
   "real_speed_max": 10.825852394104004,
-  "sample_speed_max": 13.523214340209961
+  "sample_speed_max": 15.054143905639648
  },
  "counterfactual": {
   "closer": {
-   "n": 600,
-   "mean_delta_p_complete": -0.09469295611232724,
-   "share_p_complete_moved_expected_way": 0.7783333333333333,
-   "mean_delta_arrival_dist_yd": -1.399841287235419
+   "n": 544,
+   "mean_delta_p_complete": -0.10406743414864608,
+   "share_p_complete_moved_expected_way": 0.7720588235294118,
+   "mean_delta_arrival_dist_yd": -1.3366833999752998
   },
   "farther": {
-   "n": 600,
-   "mean_delta_p_complete": 0.06227603223907143,
-   "share_p_complete_moved_expected_way": 0.7483333333333333,
-   "mean_delta_arrival_dist_yd": 1.6992997862150272
+   "n": 544,
+   "mean_delta_p_complete": 0.06834786535391026,
+   "share_p_complete_moved_expected_way": 0.7518382352941176,
+   "mean_delta_arrival_dist_yd": 1.668101897709729
   }
  },
  "outcome_features": [

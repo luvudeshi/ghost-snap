@@ -1,59 +1,25 @@
 [
 {
-"id": "2023122800_138",
-"title": "Q1 14:12 \u00b7 3 & 15 \u00b7 CLE vs NYJ",
-"description": "(14:12) (Shotgun) J.Flacco pass short left to D.Njoku to NYJ 44 for 36 yards (J.Whitehead).",
+"id": "2023123107_933",
+"title": "Q1 00:53 \u00b7 3 & 4 \u00b7 NYG vs LA",
+"description": "(:53) (Shotgun) T.Taylor pass short left to W.Robinson to LA 46 for 7 yards (C.Rozeboom).",
 "pass_result": "C",
-"depth": 3.5,
-"coverage": "COVER_4_ZONE"
-},
-{
-"id": "2023122800_432",
-"title": "Q1 08:14 \u00b7 3 & 5 \u00b7 NYJ vs CLE",
-"description": "(8:14) (Shotgun) T.Siemian pass short middle to Bre.Hall for 21 yards, TOUCHDOWN.",
-"pass_result": "C",
-"depth": -0.4,
-"coverage": "COVER_1_MAN"
-},
-{
-"id": "2023122800_932",
-"title": "Q1 02:12 \u00b7 1 & 10 \u00b7 NYJ vs CLE",
-"description": "(2:12) T.Siemian pass short middle intended for G.Wilson INTERCEPTED by R.Hickman at NYJ 30. R.Hickman for 30 yards, TOUCHDOWN.",
-"pass_result": "IN",
-"depth": 10.8,
-"coverage": "COVER_2_ZONE"
-},
-{
-"id": "2023122800_1483",
-"title": "Q2 10:37 \u00b7 3 & 3 \u00b7 CLE vs NYJ",
-"description": "(10:37) (Shotgun) J.Flacco pass deep right to E.Moore to NYJ 48 for 24 yards (J.Whitehead).",
-"pass_result": "C",
-"depth": 12.8,
-"coverage": "COVER_1_MAN"
-},
-{
-"id": "2023122800_2154",
-"title": "Q2 01:03 \u00b7 2 & 4 \u00b7 NYJ vs CLE",
-"description": "(1:03) (No Huddle, Shotgun) T.Siemian pass short left to G.Wilson to NYJ 41 for 10 yards (M.Emerson).",
-"pass_result": "C",
-"depth": 7.2,
-"coverage": "COVER_3_ZONE"
-},
-{
-"id": "2023122800_3463",
-"title": "Q4 13:39 \u00b7 3 & 6 \u00b7 NYJ vs CLE",
-"description": "(13:39) (Shotgun) T.Siemian pass incomplete short left to G.Wilson.",
-"pass_result": "I",
-"depth": 5.6,
-"coverage": "COVER_1_MAN"
-},
-{
-"id": "2023122800_4343",
-"title": "Q4 02:49 \u00b7 1 & 10 \u00b7 NYJ vs CLE",
-"description": "(2:49) (Shotgun) T.Siemian pass short right to K.Yeboah to NYJ 30 for 8 yards (D.Ward).",
-"pass_result": "C",
-"depth": -3.2,
-"coverage": "COVER_2_ZONE"
+"depth": 1.6,
+"coverage": "COVER_4_ZONE",
+"defender_ids": [
+44878,
+44903,
+52607,
+52844,
+54607,
+54676,
+55942
+],
+"try_this": {
+"nfl_id": 52844,
+"dp_complete": -0.5206,
+"d_arrival_yd": -0.65
+}
 },
 {
 "id": "2023122800_4495",
@@ -61,71 +27,87 @@
 "description": "(1:36) (No Huddle, Shotgun) T.Siemian pass short right to T.Conklin to NYJ 49 for 6 yards (J.Thornhill, S.Takitaki).",
 "pass_result": "C",
 "depth": 2.9,
-"coverage": "COVER_6_ZONE"
+"coverage": "COVER_6_ZONE",
+"defender_ids": [
+46073,
+47846,
+47863,
+53455,
+53481,
+54533,
+56405
+],
+"try_this": {
+"nfl_id": 47863,
+"dp_complete": -0.4991,
+"d_arrival_yd": -1.9
+}
 },
 {
-"id": "2023123000_458",
-"title": "Q1 08:16 \u00b7 2 & 4 \u00b7 DAL vs DET",
-"description": "(8:16) (Shotgun) D.Prescott pass incomplete deep right to B.Cooks.",
+"id": "2023123106_579",
+"title": "Q1 04:32 \u00b7 3 & 3 \u00b7 CAR vs JAX",
+"description": "(4:32) (Shotgun) B.Young pass incomplete short left to S.Sullivan (R.Jenkins).",
 "pass_result": "I",
-"depth": 40.1,
-"coverage": "COVER_3_ZONE"
+"depth": 3.4,
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+44926,
+46456,
+53462,
+53494,
+56025
+],
+"try_this": {
+"nfl_id": 44926,
+"dp_complete": -0.4684,
+"d_arrival_yd": -0.72
+}
 },
 {
-"id": "2023123000_481",
-"title": "Q1 08:10 \u00b7 3 & 4 \u00b7 DAL vs DET",
-"description": "(8:10) (Shotgun) D.Prescott pass short right intended for C.Lamb INTERCEPTED by I.Melifonwu at DET 19. I.Melifonwu to DET 43 for 24 yards (C.Lamb).",
-"pass_result": "IN",
-"depth": 13.3,
-"coverage": "COVER_2_ZONE"
+"id": "2023123114_107",
+"title": "Q1 14:14 \u00b7 3 & 7 \u00b7 GB vs MIN",
+"description": "(14:14) (Shotgun) J.Love pass incomplete short left to R.Doubs.",
+"pass_result": "I",
+"depth": 14.4,
+"coverage": "COVER_2_ZONE",
+"defender_ids": [
+38559,
+42427,
+53554,
+54583,
+55967,
+56521,
+56527
+],
+"try_this": {
+"nfl_id": 55967,
+"dp_complete": -0.4561,
+"d_arrival_yd": -1.2
+}
 },
 {
-"id": "2023123000_698",
-"title": "Q1 03:40 \u00b7 3 & 13 \u00b7 DAL vs DET",
-"description": "(3:40) (Shotgun) D.Prescott pass deep right to C.Lamb for 92 yards, TOUCHDOWN.",
+"id": "2023123114_417",
+"title": "Q1 09:01 \u00b7 3 & 3 \u00b7 GB vs MIN",
+"description": "(9:01) (No Huddle, Shotgun) J.Love pass short middle to B.Melton to MIN 37 for 12 yards (C.Bynum, I.Pace).",
 "pass_result": "C",
-"depth": 40.0,
-"coverage": "COVER_0_MAN"
-},
-{
-"id": "2023123000_2876",
-"title": "Q4 14:21 \u00b7 2 & 12 \u00b7 DET vs DAL",
-"description": "(14:21) (Shotgun) J.Goff pass deep middle to J.Williams to DAL 14 for 63 yards (D.Bland) [M.Parsons].",
-"pass_result": "C",
-"depth": 42.1,
-"coverage": "COVER_4_ZONE"
-},
-{
-"id": "2023123000_3304",
-"title": "Q4 07:20 \u00b7 1 & 10 \u00b7 DET vs DAL",
-"description": "(7:20) J.Goff pass short right to J.Mitchell to DET 29 for 4 yards (J.Lewis).",
-"pass_result": "C",
-"depth": -1.7,
-"coverage": "COVER_3_ZONE"
-},
-{
-"id": "2023123000_3661",
-"title": "Q4 02:11 \u00b7 1 & 10 \u00b7 DET vs DAL",
-"description": "(2:11) (No Huddle, Shotgun) J.Goff pass short left intended for S.LaPorta INTERCEPTED by D.Wilson at DET 29. D.Wilson to DET 29 for no gain (S.LaPorta).",
-"pass_result": "IN",
-"depth": 4.8,
-"coverage": "COVER_3_ZONE"
-},
-{
-"id": "2023123000_3740",
-"title": "Q4 02:00 \u00b7 1 & 25 \u00b7 DAL vs DET",
-"description": "(2:00) D.Prescott pass short left to C.Lamb to DET 33 for 11 yards (C.Sutton).",
-"pass_result": "C",
-"depth": 7.7,
-"coverage": "COVER_0_MAN"
-},
-{
-"id": "2023123101_1855",
-"title": "Q2 02:01 \u00b7 1 & 10 \u00b7 MIA vs BAL",
-"description": "(2:01) (No Huddle, Shotgun) T.Tagovailoa pass short left intended for C.Wilson INTERCEPTED by R.Smith at BLT 32. R.Smith pushed ob at MIA 38 for 30 yards (L.Cotton).",
-"pass_result": "IN",
 "depth": 10.3,
-"coverage": "COVER_3_ZONE"
+"coverage": "COVER_4_ZONE",
+"defender_ids": [
+38559,
+42427,
+52613,
+53554,
+54583,
+55967,
+55999,
+56527
+],
+"try_this": {
+"nfl_id": 53554,
+"dp_complete": -0.455,
+"d_arrival_yd": -1.58
+},
+"story": true
 },
 {
 "id": "2023123101_2785",
@@ -133,7 +115,42 @@
 "description": "(8:19) (Shotgun) T.Tagovailoa pass deep middle intended for T.Hill INTERCEPTED by G.Stone (R.Smith) at BLT 33. G.Stone to BLT 37 for 4 yards (T.Hill).",
 "pass_result": "IN",
 "depth": 14.8,
-"coverage": "COVER_6_ZONE"
+"coverage": "COVER_6_ZONE",
+"defender_ids": [
+42393,
+44854,
+45395,
+46077,
+47817,
+52436,
+52627
+],
+"try_this": {
+"nfl_id": 46077,
+"dp_complete": -0.3725,
+"d_arrival_yd": -1.19
+}
+},
+{
+"id": "2023123109_766",
+"title": "Q1 00:15 \u00b7 3 & 9 \u00b7 TB vs NO",
+"description": "(:15) (Shotgun) B.Mayfield pass deep right to M.Evans to NO 39 for 33 yards (P.Adebo).",
+"pass_result": "C",
+"depth": 19.5,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+38607,
+40017,
+46168,
+47810,
+53505,
+56011
+],
+"try_this": {
+"nfl_id": 53505,
+"dp_complete": -0.3646,
+"d_arrival_yd": -0.4
+}
 },
 {
 "id": "2023123101_3102",
@@ -141,367 +158,64 @@
 "description": "(2:17) (Shotgun) T.Tagovailoa pass deep right to C.Wilson to BLT 29 for 19 yards (G.Stone).",
 "pass_result": "C",
 "depth": 16.2,
-"coverage": "COVER_2_ZONE"
+"coverage": "COVER_2_ZONE",
+"defender_ids": [
+42393,
+44854,
+45395,
+46077,
+47817,
+52436,
+52627
+],
+"try_this": {
+"nfl_id": 52627,
+"dp_complete": -0.3578,
+"d_arrival_yd": -1.26
+}
 },
 {
-"id": "2023123101_3380",
-"title": "Q4 13:57 \u00b7 1 & 10 \u00b7 BAL vs MIA",
-"description": "(13:57) (Shotgun) L.Jackson pass short left to R.Bateman to BLT 36 for 11 yards (J.Ramsey).",
-"pass_result": "C",
-"depth": 11.1,
-"coverage": "COVER_4_ZONE"
-},
-{
-"id": "2023123102_201",
-"title": "Q1 13:06 \u00b7 1 & 10 \u00b7 NE vs BUF",
-"description": "(13:06) (Shotgun) B.Zappe pass short left intended for M.Gesicki INTERCEPTED by E.Oliver (R.Douglas) at NE 21. E.Oliver to NE 21 for no gain.",
-"pass_result": "IN",
-"depth": 3.4,
-"coverage": "COVER_3_ZONE"
-},
-{
-"id": "2023123102_668",
-"title": "Q1 08:41 \u00b7 1 & 10 \u00b7 NE vs BUF",
-"description": "(8:41) (Shotgun) B.Zappe pass short left intended for D.Parker INTERCEPTED by R.Douglas at NE 24. R.Douglas to NE 14 for 10 yards (P.Brown).",
-"pass_result": "IN",
-"depth": 5.8,
-"coverage": "COVER_3_ZONE"
-},
-{
-"id": "2023123102_1465",
-"title": "Q2 12:47 \u00b7 3 & 11 \u00b7 NE vs BUF",
-"description": "(12:47) (Shotgun) B.Zappe pass short left intended for J.Reagor INTERCEPTED by R.Douglas at NE 40. R.Douglas for 40 yards, TOUCHDOWN.",
-"pass_result": "IN",
-"depth": 5.4,
-"coverage": "COVER_3_ZONE"
-},
-{
-"id": "2023123102_2024",
-"title": "Q2 05:51 \u00b7 1 & 16 \u00b7 BUF vs NE",
-"description": "(5:51) J.Allen pass deep left intended for D.Kincaid INTERCEPTED by A.Austin at NE 11. A.Austin ran ob at NE 11 for no gain.",
-"pass_result": "IN",
-"depth": 35.8,
-"coverage": "COVER_3_ZONE"
-},
-{
-"id": "2023123102_2315",
-"title": "Q2 01:49 \u00b7 1 & 10 \u00b7 BUF vs NE",
-"description": "(1:49) (Shotgun) J.Allen pass short left to S.Diggs to BUF 45 for 8 yards (K.Dugger, A.Austin).",
-"pass_result": "C",
-"depth": 6.9,
-"coverage": "COVER_1_MAN"
-},
-{
-"id": "2023123102_3037",
-"title": "Q3 03:01 \u00b7 1 & 10 \u00b7 BUF vs NE",
-"description": "(3:01) J.Allen pass incomplete deep middle to S.Diggs.",
+"id": "2023123104_683",
+"title": "Q1 02:53 \u00b7 3 & 15 \u00b7 TEN vs HOU",
+"description": "(2:53) (Shotgun) W.Levis pass incomplete deep right to C.Moore.",
 "pass_result": "I",
-"depth": 50.4,
-"coverage": "COVER_3_ZONE"
+"depth": 36.6,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+42441,
+43474,
+44964,
+47940,
+54468,
+54502,
+54540
+],
+"try_this": {
+"nfl_id": 43474,
+"dp_complete": -0.3448,
+"d_arrival_yd": -1.28
+}
 },
 {
-"id": "2023123103_112",
-"title": "Q1 13:48 \u00b7 1 & 10 \u00b7 ATL vs CHI",
-"description": "(13:48) (Shotgun) T.Heinicke pass incomplete deep left to K.Pitts.",
-"pass_result": "I",
-"depth": 37.7,
-"coverage": "COVER_1_MAN"
-},
-{
-"id": "2023123103_1858",
-"title": "Q2 01:10 \u00b7 3 & 8 \u00b7 ATL vs CHI",
-"description": "(1:10) (Shotgun) T.Heinicke pass short middle intended for D.London INTERCEPTED by T.Edwards at ATL 39. T.Edwards to ATL 37 for 2 yards (D.London).",
-"pass_result": "IN",
-"depth": 8.2,
-"coverage": "COVER_6_ZONE"
-},
-{
-"id": "2023123103_2843",
-"title": "Q3 04:06 \u00b7 2 & 10 \u00b7 ATL vs CHI",
-"description": "(4:06) (Shotgun) T.Heinicke pass short left intended for J.Smith INTERCEPTED by T.Stevenson at CHI 47. T.Stevenson to ATL 46 for 7 yards (B.Robinson).",
-"pass_result": "IN",
-"depth": 12.0,
-"coverage": "COVER_2_ZONE"
-},
-{
-"id": "2023123103_3929",
-"title": "Q4 04:07 \u00b7 4 & 17 \u00b7 ATL vs CHI",
-"description": "(4:07) (No Huddle, Shotgun) T.Heinicke pass deep middle intended for K.Hodge INTERCEPTED by K.Gordon at ATL 41. K.Gordon to ATL 41 for no gain (K.Hodge).",
-"pass_result": "IN",
-"depth": 22.6,
-"coverage": "COVER_2_ZONE"
-},
-{
-"id": "2023123104_80",
-"title": "Q1 14:24 \u00b7 2 & 6 \u00b7 TEN vs HOU",
-"description": "(14:24) W.Levis pass incomplete deep middle to T.Burks.",
-"pass_result": "I",
-"depth": 48.7,
-"coverage": "COVER_4_ZONE"
-},
-{
-"id": "2023123104_281",
-"title": "Q1 11:00 \u00b7 1 & 10 \u00b7 HOU vs TEN",
-"description": "(11:00) (Shotgun) C.Stroud pass short right to N.Collins pushed ob at TEN 34 for 9 yards (M.Brown).",
+"id": "2023123110_631",
+"title": "Q1 03:33 \u00b7 1 & 10 \u00b7 SF vs WAS",
+"description": "(3:33) (Shotgun) B.Purdy pass short middle to D.Samuel to WAS 12 for 16 yards (E.Forbes).",
 "pass_result": "C",
-"depth": 5.8,
-"coverage": "COVER_3_ZONE"
-},
-{
-"id": "2023123104_755",
-"title": "Q1 02:02 \u00b7 2 & 8 \u00b7 HOU vs TEN",
-"description": "(2:02) (Shotgun) C.Stroud pass short right to D.Singletary pushed ob at HST 11 for 3 yards (E.Molden) [H.Landry].",
-"pass_result": "C",
-"depth": -6.1,
-"coverage": "COVER_3_ZONE"
-},
-{
-"id": "2023123105_892",
-"title": "Q1 02:03 \u00b7 1 & 10 \u00b7 LV vs IND",
-"description": "(2:03) A.O'Connell pass incomplete deep left to D.Adams [D.Buckner].",
-"pass_result": "I",
-"depth": 44.2,
-"coverage": "COVER_4_ZONE"
-},
-{
-"id": "2023123105_3366",
-"title": "Q4 07:04 \u00b7 2 & 10 \u00b7 LV vs IND",
-"description": "(7:04) (Shotgun) A.O'Connell pass incomplete deep left to T.Tucker.",
-"pass_result": "I",
-"depth": 40.2,
-"coverage": "COVER_3_ZONE"
-},
-{
-"id": "2023123106_3151",
-"title": "Q4 07:20 \u00b7 2 & 10 \u00b7 CAR vs JAX",
-"description": "(7:20) (Shotgun) B.Young pass incomplete deep right to D.Chark.",
-"pass_result": "I",
-"depth": 39.2,
-"coverage": "COVER_4_ZONE"
-},
-{
-"id": "2023123107_1956",
-"title": "Q2 01:07 \u00b7 1 & 10 \u00b7 LA vs NYG",
-"description": "(1:07) (Shotgun) M.Stafford pass short middle to D.Robinson to LA 43 for 16 yards (A.Jackson). FUMBLES (A.Jackson), RECOVERED by NYG-D.Belton at LA 45. D.Belton to LA 43 for 2 yards (C.Kupp; D.Robinson).",
-"pass_result": "C",
-"depth": 4.2,
-"coverage": "COVER_1_MAN"
-},
-{
-"id": "2023123107_2826",
-"title": "Q3 04:50 \u00b7 1 & 10 \u00b7 NYG vs LA",
-"description": "(4:50) (Shotgun) T.Taylor pass deep right to D.Slayton for 80 yards, TOUCHDOWN.",
-"pass_result": "C",
-"depth": 52.9,
-"coverage": "COVER_1_MAN"
-},
-{
-"id": "2023123107_3112",
-"title": "Q4 15:00 \u00b7 1 & 10 \u00b7 NYG vs LA",
-"description": "(15:00) (Shotgun) T.Taylor pass incomplete deep left to S.Barkley.",
-"pass_result": "I",
-"depth": 20.5,
-"coverage": "COVER_4_ZONE"
-},
-{
-"id": "2023123107_3642",
-"title": "Q4 08:43 \u00b7 4 & 1 \u00b7 NYG vs LA",
-"description": "(8:43) (Shotgun) T.Taylor pass short middle to J.Hyatt to LA 34 for -1 yards (A.Witherspoon).",
-"pass_result": "C",
-"depth": 0.0,
-"coverage": "COVER_1_MAN"
-},
-{
-"id": "2023123108_278",
-"title": "Q1 10:08 \u00b7 2 & 10 \u00b7 ARI vs PHI",
-"description": "(10:08) (Shotgun) K.Murray pass short left to T.McBride to PHI 32 for 4 yards (K.Byard).",
-"pass_result": "C",
-"depth": 3.7,
-"coverage": "COVER_3_ZONE"
-},
-{
-"id": "2023123108_1789",
-"title": "Q2 00:38 \u00b7 2 & 1 \u00b7 PHI vs ARI",
-"description": "(:38) (Shotgun) J.Hurts pass incomplete deep left to D.Smith (S.Thomas).",
-"pass_result": "I",
-"depth": 39.7,
-"coverage": "COVER_3_ZONE"
-},
-{
-"id": "2023123108_2221",
-"title": "Q3 08:48 \u00b7 2 & 6 \u00b7 ARI vs PHI",
-"description": "(8:48) (Shotgun) K.Murray pass short left to M.Carter for 6 yards, TOUCHDOWN.",
-"pass_result": "C",
-"depth": -1.1,
-"coverage": "COVER_1_MAN"
-},
-{
-"id": "2023123109_3741",
-"title": "Q4 03:48 \u00b7 1 & 10 \u00b7 TB vs NO",
-"description": "(3:48) (Shotgun) B.Mayfield pass deep left to T.Palmer to NO 21 for 54 yards. FUMBLES, RECOVERED by NO-I.Yiadom at NO 13. I.Yiadom to NO 13 for no gain (T.Palmer).",
-"pass_result": "C",
-"depth": 38.1,
-"coverage": "COVER_3_ZONE"
-},
-{
-"id": "2023123110_3507",
-"title": "Q4 01:10 \u00b7 3 & 8 \u00b7 WAS vs SF",
-"description": "(1:10) (Shotgun) S.Howell pass incomplete deep left to T.McLaurin.",
-"pass_result": "I",
-"depth": 45.2,
-"coverage": "COVER_4_ZONE"
-},
-{
-"id": "2023123111_1215",
-"title": "Q2 09:45 \u00b7 1 & 10 \u00b7 SEA vs PIT",
-"description": "(9:45) G.Smith pass deep middle to N.Fant to PIT 43 for 21 yards (E.Riley) [L.Ogunjobi].",
-"pass_result": "C",
-"depth": 16.7,
-"coverage": "COVER_3_ZONE"
-},
-{
-"id": "2023123111_1333",
-"title": "Q2 06:40 \u00b7 1 & 10 \u00b7 SEA vs PIT",
-"description": "(6:40) (Shotgun) G.Smith pass incomplete short right to N.Fant. PIT-J.Porter was injured during the play.",
-"pass_result": "I",
-"depth": 17.7,
-"coverage": "COVER_0_MAN"
-},
-{
-"id": "2023123111_2207",
-"title": "Q3 10:55 \u00b7 3 & 4 \u00b7 SEA vs PIT",
-"description": "(10:55) (Shotgun) G.Smith pass incomplete short left to T.Lockett.",
-"pass_result": "I",
-"depth": 6.0,
-"coverage": "COVER_1_MAN"
-},
-{
-"id": "2023123111_3841",
-"title": "Q4 02:00 \u00b7 1 & 10 \u00b7 PIT vs SEA",
-"description": "(2:00) (Shotgun) M.Rudolph pass short right to G.Pickens to SEA 20 for 24 yards (J.Love).",
-"pass_result": "C",
-"depth": 8.4,
-"coverage": "COVER_0_MAN"
-},
-{
-"id": "2023123112_979",
-"title": "Q1 00:24 \u00b7 2 & 1 \u00b7 DEN vs LAC",
-"description": "(:24) Q.Bailey reported in as eligible.  J.Stidham pass incomplete deep left to P.Dorsett (D.James, A.Gilman).",
-"pass_result": "I",
-"depth": 48.8,
-"coverage": "COVER_6_ZONE"
-},
-{
-"id": "2023123112_2276",
-"title": "Q2 00:16 \u00b7 1 & 10 \u00b7 DEN vs LAC",
-"description": "(:16) (Shotgun) J.Stidham pass deep right to J.Jeudy ran ob at LAC 33 for 41 yards (D.James).",
-"pass_result": "C",
-"depth": 18.4,
-"coverage": "COVER_2_ZONE"
-},
-{
-"id": "2023123113_188",
-"title": "Q1 11:36 \u00b7 1 & 10 \u00b7 CIN vs KC",
-"description": "(11:36) (Shotgun) J.Browning pass short left to C.Brown pushed ob at 50 for 4 yards (W.Gay).",
-"pass_result": "C",
-"depth": -5.2,
-"coverage": "COVER_4_ZONE"
-},
-{
-"id": "2023123113_626",
-"title": "Q1 03:02 \u00b7 3 & 8 \u00b7 KC vs CIN",
-"description": "(3:02) (Shotgun) P.Mahomes pass short middle to I.Pacheco for 8 yards, TOUCHDOWN.",
-"pass_result": "C",
-"depth": 9.3,
-"coverage": "COVER_1_MAN"
-},
-{
-"id": "2023123113_2407",
-"title": "Q3 07:43 \u00b7 1 & 10 \u00b7 KC vs CIN",
-"description": "(7:43) (Shotgun) P.Mahomes pass incomplete deep left to M.Valdes-Scantling.",
-"pass_result": "I",
-"depth": 43.5,
-"coverage": "COVER_3_ZONE"
-},
-{
-"id": "2023123113_3933",
-"title": "Q4 01:14 \u00b7 4 & 27 \u00b7 CIN vs KC",
-"description": "(1:14) (Shotgun) J.Browning pass incomplete deep right to T.Higgins (J.Williams).",
-"pass_result": "I",
-"depth": 38.7,
-"coverage": "COVER_4_ZONE"
-},
-{
-"id": "2023123114_62",
-"title": "Q1 14:56 \u00b7 1 & 10 \u00b7 GB vs MIN",
-"description": "(14:56) (Shotgun) J.Love pass incomplete deep middle to J.Reed.",
-"pass_result": "I",
-"depth": 43.8,
-"coverage": "COVER_2_ZONE"
-},
-{
-"id": "2023123114_602",
-"title": "Q1 06:04 \u00b7 2 & 7 \u00b7 MIN vs GB",
-"description": "(6:04) (Shotgun) J.Hall pass short middle intended for J.Mundt INTERCEPTED by C.Ballentine at MIN 33. C.Ballentine to MIN 33 for no gain (J.Mundt).",
-"pass_result": "IN",
-"depth": 1.5,
-"coverage": "COVER_3_ZONE"
-},
-{
-"id": "2023123114_1878",
-"title": "Q2 00:54 \u00b7 3 & 1 \u00b7 GB vs MIN",
-"description": "(:54) (Shotgun) J.Love pass incomplete deep middle to J.Reed.",
-"pass_result": "I",
-"depth": 53.1,
-"coverage": "COVER_2_ZONE"
-},
-{
-"id": "2023123114_3685",
-"title": "Q4 03:48 \u00b7 1 & 10 \u00b7 MIN vs GB",
-"description": "(3:48) (Shotgun) N.Mullens pass short left to J.Jefferson to GB 10 for 6 yards (K.Nixon).",
-"pass_result": "C",
-"depth": 1.8,
-"coverage": "COVER_4_ZONE"
-},
-{
-"id": "2024010600_1371",
-"title": "Q2 06:42 \u00b7 2 & 8 \u00b7 PIT vs BAL",
-"description": "(6:42) (Shotgun) M.Rudolph pass short middle to N.Harris to PIT 17 for 5 yards (R.Ya-Sin).",
-"pass_result": "C",
-"depth": 2.3,
-"coverage": "COVER_6_ZONE"
-},
-{
-"id": "2024010600_1679",
-"title": "Q2 01:16 \u00b7 3 & 6 \u00b7 PIT vs BAL",
-"description": "(1:16) (Shotgun) M.Rudolph pass short left to P.Freiermuth pushed ob at BLT 43 for 13 yards (M.Williams).",
-"pass_result": "C",
-"depth": 4.8,
-"coverage": "COVER_4_ZONE"
-},
-{
-"id": "2024010601_167",
-"title": "Q1 13:02 \u00b7 1 & 10 \u00b7 IND vs HOU",
-"description": "(13:02) (No Huddle, Shotgun) G.Minshew pass short left to M.Pittman to HST 45 for 9 yards (K.Davis) [K.Hinish].",
-"pass_result": "C",
-"depth": 1.7,
-"coverage": "COVER_4_ZONE"
-},
-{
-"id": "2024010601_403",
-"title": "Q1 09:15 \u00b7 1 & 10 \u00b7 HOU vs IND",
-"description": "(9:15) C.Stroud pass deep middle to N.Collins for 75 yards, TOUCHDOWN [D.Buckner].",
-"pass_result": "C",
-"depth": 51.3,
-"coverage": "COVER_6_ZONE"
-},
-{
-"id": "2024010601_1950",
-"title": "Q2 00:54 \u00b7 2 & 15 \u00b7 IND vs HOU",
-"description": "(:54) (Shotgun) G.Minshew pass incomplete deep left to M.Alie-Cox.",
-"pass_result": "I",
-"depth": 38.2,
-"coverage": "COVER_3_ZONE"
+"depth": 12.6,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+42512,
+47871,
+52624,
+54686,
+55880,
+55912
+],
+"try_this": {
+"nfl_id": 55880,
+"dp_complete": -0.2689,
+"d_arrival_yd": -1.13
+}
 },
 {
 "id": "2024010700_1813",
@@ -509,175 +223,21 @@
 "description": "(1:15) (Shotgun) D.Carr pass short right to R.Shaheed ran ob at ATL 5 for 6 yards.",
 "pass_result": "C",
 "depth": 5.3,
-"coverage": "COVER_1_MAN"
-},
-{
-"id": "2024010700_2660",
-"title": "Q3 09:02 \u00b7 2 & 10 \u00b7 NO vs ATL",
-"description": "(9:02) D.Carr pass deep right to R.Shaheed for 39 yards, TOUCHDOWN.",
-"pass_result": "C",
-"depth": 44.5,
-"coverage": "COVER_2_MAN"
-},
-{
-"id": "2024010700_3687",
-"title": "Q4 08:18 \u00b7 3 & 6 \u00b7 ATL vs NO",
-"description": "(8:18) (No Huddle, Shotgun) D.Ridder pass incomplete short left to D.London.",
-"pass_result": "I",
-"depth": 4.1,
-"coverage": "COVER_1_MAN"
-},
-{
-"id": "2024010701_2357",
-"title": "Q3 08:29 \u00b7 2 & 13 \u00b7 CIN vs CLE",
-"description": "(8:29) (Shotgun) J.Browning pass short left to T.Irwin to CLV 40 for 9 yards (D.Harmon; T.Fields).",
-"pass_result": "C",
-"depth": 7.8,
-"coverage": "COVER_3_ZONE"
-},
-{
-"id": "2024010701_2382",
-"title": "Q3 07:47 \u00b7 3 & 4 \u00b7 CIN vs CLE",
-"description": "(7:47) (Shotgun) J.Browning pass incomplete short right to A.Iosivas (V.Gray).",
-"pass_result": "I",
-"depth": 3.4,
-"coverage": "COVER_1_MAN"
-},
-{
-"id": "2024010701_3487",
-"title": "Q4 05:03 \u00b7 3 & 6 \u00b7 CLE vs CIN",
-"description": "(5:03) (Shotgun) J.Driskel pass short middle to J.Akins to CLV 36 for 7 yards (J.Davis).",
-"pass_result": "C",
-"depth": 8.3,
-"coverage": "COVER_1_MAN"
-},
-{
-"id": "2024010702_3408",
-"title": "Q4 11:29 \u00b7 2 & 5 \u00b7 JAX vs TEN",
-"description": "(11:29) (Shotgun) T.Lawrence pass short left to T.Etienne to TEN 23 for no gain (O.Reese).",
-"pass_result": "C",
-"depth": -2.2,
-"coverage": "COVER_4_ZONE"
-},
-{
-"id": "2024010702_3960",
-"title": "Q4 02:00 \u00b7 2 & 2 \u00b7 JAX vs TEN",
-"description": "(2:00) (Shotgun) T.Lawrence pass incomplete deep left to C.Ridley [A.Key].",
-"pass_result": "I",
-"depth": 40.1,
-"coverage": "COVER_4_ZONE"
-},
-{
-"id": "2024010703_701",
-"title": "Q1 03:28 \u00b7 3 & 1 \u00b7 DET vs MIN",
-"description": "(3:28) (Shotgun) J.Goff pass incomplete short right to S.LaPorta (H.Smith).",
-"pass_result": "I",
-"depth": 2.5,
-"coverage": "COVER_1_MAN"
-},
-{
-"id": "2024010703_1110",
-"title": "Q2 13:43 \u00b7 1 & 10 \u00b7 MIN vs DET",
-"description": "(13:43) (Shotgun) N.Mullens pass incomplete deep right to J.Addison.",
-"pass_result": "I",
-"depth": 38.8,
-"coverage": "COVER_6_ZONE"
-},
-{
-"id": "2024010703_1958",
-"title": "Q2 01:12 \u00b7 1 & 10 \u00b7 MIN vs DET",
-"description": "(1:12) (Shotgun) N.Mullens pass deep left to J.Jefferson ran ob at MIN 44 for 26 yards (K.Joseph).",
-"pass_result": "C",
-"depth": 21.5,
-"coverage": "COVER_6_ZONE"
-},
-{
-"id": "2024010703_2415",
-"title": "Q3 10:52 \u00b7 1 & 10 \u00b7 DET vs MIN",
-"description": "(10:52) J.Goff pass incomplete deep middle to A.St. Brown.",
-"pass_result": "I",
-"depth": 48.8,
-"coverage": "COVER_3_ZONE"
-},
-{
-"id": "2024010703_3238",
-"title": "Q4 13:28 \u00b7 1 & 10 \u00b7 MIN vs DET",
-"description": "(13:28) (Shotgun) N.Mullens pass deep left to J.Addison for 42 yards, TOUCHDOWN [R.Okwara].",
-"pass_result": "C",
-"depth": 41.2,
-"coverage": "COVER_6_ZONE"
-},
-{
-"id": "2024010704_393",
-"title": "Q1 09:04 \u00b7 3 & 8 \u00b7 NYJ vs NE",
-"description": "(9:04) (Shotgun) T.Siemian pass incomplete deep left to X.Gipson (J.Peppers).",
-"pass_result": "I",
-"depth": 24.3,
-"coverage": "COVER_1_MAN"
-},
-{
-"id": "2024010704_3009",
-"title": "Q4 14:06 \u00b7 1 & 10 \u00b7 NE vs NYJ",
-"description": "(14:06) (Shotgun) B.Zappe pass incomplete short left to J.Reagor (D.Reed).",
-"pass_result": "I",
-"depth": 13.5,
-"coverage": "COVER_3_ZONE"
-},
-{
-"id": "2024010705_519",
-"title": "Q1 05:56 \u00b7 3 & 5 \u00b7 TB vs CAR",
-"description": "(5:56) (Shotgun) B.Mayfield pass incomplete deep right to M.Evans (X.Woods).",
-"pass_result": "I",
-"depth": 38.0,
-"coverage": "COVER_6_ZONE"
-},
-{
-"id": "2024010705_789",
-"title": "Q1 01:14 \u00b7 1 & 15 \u00b7 TB vs CAR",
-"description": "(1:14) (Shotgun) B.Mayfield pass incomplete deep right to T.Palmer.",
-"pass_result": "I",
-"depth": 34.5,
-"coverage": "COVER_3_ZONE"
-},
-{
-"id": "2024010706_455",
-"title": "Q1 05:31 \u00b7 1 & 10 \u00b7 GB vs CHI",
-"description": "(5:31) (Shotgun) J.Love pass short middle to B.Melton to CHI 23 for 7 yards (J.Sanborn).",
-"pass_result": "C",
-"depth": 5.3,
-"coverage": "COVER_2_ZONE"
-},
-{
-"id": "2024010706_588",
-"title": "Q1 02:36 \u00b7 1 & 10 \u00b7 CHI vs GB",
-"description": "(2:36) (Shotgun) J.Fields pass short left to T.Scott pushed ob at CHI 43 for 12 yards (C.Valentine).",
-"pass_result": "C",
-"depth": 10.7,
-"coverage": "COVER_6_ZONE"
-},
-{
-"id": "2024010707_1336",
-"title": "Q2 08:45 \u00b7 1 & 10 \u00b7 WAS vs DAL",
-"description": "(8:45) (Shotgun) S.Howell pass short left to C.Samuel to DAL 16 for 9 yards (J.Lewis).",
-"pass_result": "C",
-"depth": -2.6,
-"coverage": "COVER_2_ZONE"
-},
-{
-"id": "2024010707_3155",
-"title": "Q4 13:40 \u00b7 2 & 10 \u00b7 DAL vs WAS",
-"description": "(13:40) (Shotgun) D.Prescott pass short right to J.Ferguson to DAL 34 for 15 yards (K.Hudson).",
-"pass_result": "C",
-"depth": 8.5,
-"coverage": "COVER_3_ZONE"
-},
-{
-"id": "2024010708_1019",
-"title": "Q2 10:44 \u00b7 2 & 22 \u00b7 DEN vs LV",
-"description": "(10:44) (Shotgun) J.Stidham pass short left to J.Jeudy for 24 yards, TOUCHDOWN.",
-"pass_result": "C",
-"depth": 3.3,
-"coverage": "COVER_4_ZONE"
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+46099,
+46123,
+46303,
+52424,
+53469,
+55175,
+55978
+],
+"try_this": {
+"nfl_id": 52424,
+"dp_complete": -0.2597,
+"d_arrival_yd": -1.35
+}
 },
 {
 "id": "2024010708_1973",
@@ -685,63 +245,212 @@
 "description": "(:46) (Shotgun) A.O'Connell pass deep right to T.Tucker ran ob at DEN 15 for 47 yards (F.Moreau).",
 "pass_result": "C",
 "depth": 39.4,
-"coverage": "COVER_1_MAN"
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+42929,
+43387,
+44893,
+46175,
+48447,
+53438,
+54969
+],
+"try_this": {
+"nfl_id": 44893,
+"dp_complete": -0.2543,
+"d_arrival_yd": -1.0
+}
 },
 {
-"id": "2024010708_2326",
-"title": "Q3 13:52 \u00b7 1 & 10 \u00b7 DEN vs LV",
-"description": "(13:52) Q.Bailey reported in as eligible.  J.Stidham pass short middle to J.Williams to DEN 38 for 9 yards (R.Spillane; M.Epps).",
-"pass_result": "C",
-"depth": 1.3,
-"coverage": "COVER_3_ZONE"
-},
-{
-"id": "2024010709_242",
-"title": "Q1 11:55 \u00b7 2 & 9 \u00b7 LAC vs KC",
-"description": "(11:55) (Shotgun) E.Stick pass incomplete deep right to J.Palmer.",
+"id": "2023123103_112",
+"title": "Q1 13:48 \u00b7 1 & 10 \u00b7 ATL vs CHI",
+"description": "(13:48) (Shotgun) T.Heinicke pass incomplete deep left to K.Pitts.",
 "pass_result": "I",
-"depth": 46.1,
-"coverage": "COVER_4_ZONE"
+"depth": 37.7,
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+44925,
+46085,
+48516,
+52458,
+54513,
+54781,
+55921
+],
+"try_this": {
+"nfl_id": 44925,
+"dp_complete": -0.2505,
+"d_arrival_yd": -1.17
+}
 },
 {
-"id": "2024010709_1877",
-"title": "Q2 02:00 \u00b7 2 & 8 \u00b7 KC vs LAC",
-"description": "(2:00) (Shotgun) B.Gabbert pass short left to J.Ross pushed ob at KC 35 for 7 yards (D.James).",
+"id": "2023123000_3740",
+"title": "Q4 02:00 \u00b7 1 & 25 \u00b7 DAL vs DET",
+"description": "(2:00) D.Prescott pass short left to C.Lamb to DET 33 for 11 yards (C.Sutton).",
 "pass_result": "C",
-"depth": 5.1,
-"coverage": "COVER_4_ZONE"
+"depth": 7.7,
+"coverage": "COVER_0_MAN",
+"defender_ids": [
+44888,
+44906,
+52571,
+53530,
+54562
+],
+"try_this": {
+"nfl_id": 44906,
+"dp_complete": -0.2493,
+"d_arrival_yd": -0.4
+}
 },
 {
-"id": "2024010709_3149",
-"title": "Q3 00:08 \u00b7 1 & 10 \u00b7 LAC vs KC",
-"description": "(:08) (Shotgun) E.Stick pass short left to D.Parham to LAC 24 for 16 yards (J.Cochrane).",
+"id": "2023123105_1654",
+"title": "Q2 04:02 \u00b7 3 & 1 \u00b7 IND vs LV",
+"description": "(4:02) J.Sills reported in as eligible.  G.Minshew pass deep right to A.Pierce for 58 yards, TOUCHDOWN.",
 "pass_result": "C",
-"depth": 5.1,
-"coverage": "COVER_3_ZONE"
+"depth": 30.2,
+"coverage": "COVER_0_MAN",
+"defender_ids": [
+47974,
+52547,
+53472,
+54586
+],
+"try_this": {
+"nfl_id": 52547,
+"dp_complete": -0.247,
+"d_arrival_yd": -1.53
+}
 },
 {
-"id": "2024010710_1882",
-"title": "Q2 00:16 \u00b7 3 & 4 \u00b7 SF vs LA",
-"description": "(:16) (Shotgun) S.Darnold pass short right to R.Bell for 5 yards, TOUCHDOWN.",
+"id": "2023123000_3304",
+"title": "Q4 07:20 \u00b7 1 & 10 \u00b7 DET vs DAL",
+"description": "(7:20) J.Goff pass short right to J.Mitchell to DET 29 for 4 yards (J.Lewis).",
 "pass_result": "C",
-"depth": 6.8,
-"coverage": "COVER_1_MAN"
+"depth": -1.7,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+38540,
+43533,
+44904,
+47996,
+54632,
+54641
+],
+"try_this": {
+"nfl_id": 44904,
+"dp_complete": -0.2371,
+"d_arrival_yd": -0.59
+}
 },
 {
-"id": "2024010711_124",
-"title": "Q1 13:21 \u00b7 3 & 13 \u00b7 NYG vs PHI",
-"description": "(13:21) (Shotgun) T.Taylor pass incomplete deep right to J.Hyatt.",
+"id": "2023123105_100",
+"title": "Q1 14:00 \u00b7 3 & 5 \u00b7 IND vs LV",
+"description": "(14:00) (No Huddle, Shotgun) G.Minshew pass deep right to J.Downs pushed ob at LV 20 for 50 yards (J.Jones).",
+"pass_result": "C",
+"depth": 17.9,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+46902,
+47974,
+52547,
+53472,
+53509,
+53596,
+54586
+],
+"try_this": {
+"nfl_id": 54586,
+"dp_complete": -0.2158,
+"d_arrival_yd": -0.4
+}
+},
+{
+"id": "2023123109_3741",
+"title": "Q4 03:48 \u00b7 1 & 10 \u00b7 TB vs NO",
+"description": "(3:48) (Shotgun) B.Mayfield pass deep left to T.Palmer to NO 21 for 54 yards. FUMBLES, RECOVERED by NO-I.Yiadom at NO 13. I.Yiadom to NO 13 for no gain (T.Palmer).",
+"pass_result": "C",
+"depth": 38.1,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+40017,
+46168,
+47810,
+53489,
+53505,
+54514,
+56011
+],
+"try_this": {
+"nfl_id": 56011,
+"dp_complete": -0.2106,
+"d_arrival_yd": -1.74
+}
+},
+{
+"id": "2023123112_826",
+"title": "Q1 02:33 \u00b7 2 & 5 \u00b7 LAC vs DEN",
+"description": "(2:33) (Shotgun) E.Stick pass incomplete short right to G.Everett.",
 "pass_result": "I",
-"depth": 47.0,
-"coverage": "COVER_4_ZONE"
+"depth": 2.2,
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+42929,
+43387,
+44893,
+46175,
+48447,
+53438
+],
+"try_this": {
+"nfl_id": 42929,
+"dp_complete": -0.2096,
+"d_arrival_yd": -0.91
+}
 },
 {
-"id": "2024010711_3277",
-"title": "Q4 13:44 \u00b7 1 & 10 \u00b7 PHI vs NYG",
-"description": "(13:44) (Shotgun) M.Mariota pass short left to Q.Watkins ran ob at PHI 29 for 10 yards (T.Hawkins).",
+"id": "2023123114_3685",
+"title": "Q4 03:48 \u00b7 1 & 10 \u00b7 MIN vs GB",
+"description": "(3:48) (Shotgun) N.Mullens pass short left to J.Jefferson to GB 10 for 6 yards (K.Nixon).",
 "pass_result": "C",
-"depth": 6.8,
-"coverage": "COVER_1_MAN"
+"depth": 1.8,
+"coverage": "COVER_4_ZONE",
+"defender_ids": [
+45215,
+46669,
+47804,
+47963,
+48241,
+54487,
+56097
+],
+"try_this": {
+"nfl_id": 45215,
+"dp_complete": -0.2045,
+"d_arrival_yd": -1.74
+}
+},
+{
+"id": "2023123105_1124",
+"title": "Q2 13:43 \u00b7 3 & 8 \u00b7 IND vs LV",
+"description": "(13:43) (Shotgun) G.Minshew pass short left to W.Mallory to IND 27 for 19 yards (R.Spillane).",
+"pass_result": "C",
+"depth": 8.3,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+46902,
+47974,
+52547,
+53472,
+53509,
+53596,
+54586
+],
+"try_this": {
+"nfl_id": 47974,
+"dp_complete": -0.1696,
+"d_arrival_yd": -1.65
+}
 },
 {
 "id": "2024010712_402",
@@ -749,47 +458,196 @@
 "description": "(9:17) (Shotgun) G.Smith pass short right to J.Bobo to SEA 39 for 9 yards (D.Gardeck, B.Baker).",
 "pass_result": "C",
 "depth": 1.5,
-"coverage": "COVER_4_ZONE"
+"coverage": "COVER_4_ZONE",
+"defender_ids": [
+43986,
+44848,
+46657,
+46807,
+49410,
+52863,
+53445,
+56353
+],
+"try_this": {
+"nfl_id": 52863,
+"dp_complete": -0.1646,
+"d_arrival_yd": -1.73
+}
 },
 {
-"id": "2024010712_1271",
-"title": "Q2 08:33 \u00b7 3 & 8 \u00b7 SEA vs ARI",
-"description": "(8:33) (Shotgun) G.Smith pass deep middle to T.Lockett to ARZ 22 for 37 yards (A.Chachere).",
-"pass_result": "C",
-"depth": 18.0,
-"coverage": "COVER_2_ZONE"
-},
-{
-"id": "2024010712_2256",
-"title": "Q3 12:16 \u00b7 2 & 11 \u00b7 ARI vs SEA",
-"description": "(12:16) (Shotgun) K.Murray pass short left to J.Conner to ARZ 46 for 34 yards (Q.Diggs; J.Love).",
-"pass_result": "C",
-"depth": -5.8,
-"coverage": "COVER_6_ZONE"
-},
-{
-"id": "2024010713_158",
-"title": "Q1 12:49 \u00b7 3 & 7 \u00b7 MIA vs BUF",
-"description": "(12:49) (Shotgun) T.Tagovailoa pass deep left intended for T.Hill INTERCEPTED by C.Benford at BUF 16. C.Benford to BUF 16 for no gain (T.Hill).",
-"pass_result": "IN",
-"depth": 32.9,
-"coverage": "COVER_3_ZONE"
-},
-{
-"id": "2024010713_746",
-"title": "Q1 02:29 \u00b7 1 & 10 \u00b7 BUF vs MIA",
-"description": "(2:29) (Shotgun) J.Allen pass incomplete deep right to S.Diggs.",
+"id": "2023123104_638",
+"title": "Q1 03:40 \u00b7 1 & 10 \u00b7 TEN vs HOU",
+"description": "(3:40) (Shotgun) W.Levis pass incomplete short left to T.Spears (C.Harris) [K.Davis].",
 "pass_result": "I",
-"depth": 44.5,
-"coverage": "COVER_4_ZONE"
+"depth": 3.6,
+"coverage": "COVER_4_ZONE",
+"defender_ids": [
+42391,
+42441,
+43474,
+44964,
+54468,
+54502,
+54540
+],
+"try_this": {
+"nfl_id": 54540,
+"dp_complete": -0.154,
+"d_arrival_yd": -1.19
+}
 },
 {
-"id": "2024010713_1609",
-"title": "Q2 02:00 \u00b7 3 & 3 \u00b7 MIA vs BUF",
-"description": "(2:00) (Shotgun) T.Tagovailoa pass deep right to C.Wilson pushed ob at BUF 12 for 24 yards (D.Jackson). Penalty on BUF-D.Jackson, Defensive Holding, declined.",
+"id": "2023123103_1858",
+"title": "Q2 01:10 \u00b7 3 & 8 \u00b7 ATL vs CHI",
+"description": "(1:10) (Shotgun) T.Heinicke pass short middle intended for D.London INTERCEPTED by T.Edwards at ATL 39. T.Edwards to ATL 37 for 2 yards (D.London).",
+"pass_result": "IN",
+"depth": 8.2,
+"coverage": "COVER_6_ZONE",
+"defender_ids": [
+44925,
+46085,
+48516,
+54504,
+54513,
+55921,
+56030
+],
+"try_this": {
+"nfl_id": 48516,
+"dp_complete": -0.1454,
+"d_arrival_yd": -0.74
+}
+},
+{
+"id": "2023123104_209",
+"title": "Q1 12:52 \u00b7 3 & 3 \u00b7 HOU vs TEN",
+"description": "(12:52) (Shotgun) C.Stroud pass short middle to N.Brown to HST 47 for 8 yards (A.Al-Shaair; R.McCreary). TEN-R.McCreary was injured during the play.",
 "pass_result": "C",
-"depth": 18.7,
-"coverage": "COVER_1_MAN"
+"depth": 4.4,
+"coverage": "COVER_4_ZONE",
+"defender_ids": [
+46097,
+47822,
+48268,
+52535,
+53529,
+54500,
+56673
+],
+"try_this": {
+"nfl_id": 48268,
+"dp_complete": -0.1085,
+"d_arrival_yd": -1.82
+}
+},
+{
+"id": "2024010600_1371",
+"title": "Q2 06:42 \u00b7 2 & 8 \u00b7 PIT vs BAL",
+"description": "(6:42) (Shotgun) M.Rudolph pass short middle to N.Harris to PIT 17 for 5 yards (R.Ya-Sin).",
+"pass_result": "C",
+"depth": 2.3,
+"coverage": "COVER_6_ZONE",
+"defender_ids": [
+44854,
+45395,
+47817,
+48364,
+52436,
+52627,
+53533
+],
+"try_this": {
+"nfl_id": 48364,
+"dp_complete": -0.1001,
+"d_arrival_yd": -1.69
+}
+},
+{
+"id": "2023123114_602",
+"title": "Q1 06:04 \u00b7 2 & 7 \u00b7 MIN vs GB",
+"description": "(6:04) (Shotgun) J.Hall pass short middle intended for J.Mundt INTERCEPTED by C.Ballentine at MIN 33. C.Ballentine to MIN 33 for no gain (J.Mundt).",
+"pass_result": "IN",
+"depth": 1.5,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+46669,
+47804,
+47963,
+53649,
+54487,
+56097
+],
+"try_this": {
+"nfl_id": 47963,
+"dp_complete": -0.0955,
+"d_arrival_yd": -1.8
+}
+},
+{
+"id": "2024010702_3408",
+"title": "Q4 11:29 \u00b7 2 & 5 \u00b7 JAX vs TEN",
+"description": "(11:29) (Shotgun) T.Lawrence pass short left to T.Etienne to TEN 23 for no gain (O.Reese).",
+"pass_result": "C",
+"depth": -2.2,
+"coverage": "COVER_4_ZONE",
+"defender_ids": [
+47822,
+48268,
+52535,
+53529,
+54500,
+56573,
+56673
+],
+"try_this": {
+"nfl_id": 56573,
+"dp_complete": -0.0886,
+"d_arrival_yd": -1.28
+}
+},
+{
+"id": "2023123111_1215",
+"title": "Q2 09:45 \u00b7 1 & 10 \u00b7 SEA vs PIT",
+"description": "(9:45) G.Smith pass deep middle to N.Fant to PIT 43 for 21 yards (E.Riley) [L.Ogunjobi].",
+"pass_result": "C",
+"depth": 16.7,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+37078,
+43325,
+52510,
+52904,
+54690,
+55897
+],
+"try_this": {
+"nfl_id": 37078,
+"dp_complete": -0.0862,
+"d_arrival_yd": -2.11
+}
+},
+{
+"id": "2023123104_281",
+"title": "Q1 11:00 \u00b7 1 & 10 \u00b7 HOU vs TEN",
+"description": "(11:00) (Shotgun) C.Stroud pass short right to N.Collins pushed ob at TEN 34 for 9 yards (M.Brown).",
+"pass_result": "C",
+"depth": 5.8,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+47822,
+48268,
+52535,
+53529,
+55081,
+56573,
+56673
+],
+"try_this": {
+"nfl_id": 56673,
+"dp_complete": -0.0859,
+"d_arrival_yd": -1.34
+}
 },
 {
 "id": "2024010713_2905",
@@ -797,6 +655,2163 @@
 "description": "(15:00) (Shotgun) T.Tagovailoa pass short right to T.Hill to BUF 49 for 14 yards (D.Jackson). Buffalo challenged the pass completion ruling, and the play was REVERSED. (Shotgun) T.Tagovailoa pass incomplete short right to T.Hill.",
 "pass_result": "I",
 "depth": 14.1,
-"coverage": "COVER_3_ZONE"
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+40107,
+40166,
+46190,
+52647,
+54554,
+54650,
+54696
+],
+"try_this": {
+"nfl_id": 52647,
+"dp_complete": -0.0749,
+"d_arrival_yd": -0.92
+}
+},
+{
+"id": "2023123113_513",
+"title": "Q1 05:16 \u00b7 1 & 10 \u00b7 KC vs CIN",
+"description": "(5:16) P.Mahomes pass short left to R.Rice ran ob at CIN 45 for 18 yards (C.Awuzie).",
+"pass_result": "C",
+"depth": -1.1,
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+43641,
+44872,
+47855,
+52473,
+54496,
+54525,
+55960
+],
+"try_this": {
+"nfl_id": 54496,
+"dp_complete": -0.0745,
+"d_arrival_yd": -2.02
+}
+},
+{
+"id": "2023123113_626",
+"title": "Q1 03:02 \u00b7 3 & 8 \u00b7 KC vs CIN",
+"description": "(3:02) (Shotgun) P.Mahomes pass short middle to I.Pacheco for 8 yards, TOUCHDOWN.",
+"pass_result": "C",
+"depth": 9.3,
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+43641,
+44872,
+47855,
+48026,
+52473,
+54496,
+54525,
+55925
+],
+"try_this": {
+"nfl_id": 54496,
+"dp_complete": -0.0674,
+"d_arrival_yd": -2.28
+}
+},
+{
+"id": "2023123110_1108",
+"title": "Q2 10:02 \u00b7 3 & 5 \u00b7 SF vs WAS",
+"description": "(10:02) (Shotgun) B.Purdy pass incomplete short left to R.Bell (C.Holmes).",
+"pass_result": "I",
+"depth": 10.1,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+47871,
+52512,
+52624,
+54705,
+55880,
+55912
+],
+"try_this": {
+"nfl_id": 54705,
+"dp_complete": -0.0661,
+"d_arrival_yd": -0.26
+}
+},
+{
+"id": "2023122800_2154",
+"title": "Q2 01:03 \u00b7 2 & 4 \u00b7 NYJ vs CLE",
+"description": "(1:03) (No Huddle, Shotgun) T.Siemian pass short left to G.Wilson to NYJ 41 for 10 yards (M.Emerson).",
+"pass_result": "C",
+"depth": 7.2,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+46073,
+47846,
+47863,
+53455,
+53481,
+54533,
+54915
+],
+"try_this": {
+"nfl_id": 54533,
+"dp_complete": -0.0624,
+"d_arrival_yd": -1.71
+}
+},
+{
+"id": "2024010701_3487",
+"title": "Q4 05:03 \u00b7 3 & 6 \u00b7 CLE vs CIN",
+"description": "(5:03) (Shotgun) J.Driskel pass short middle to J.Akins to CLV 36 for 7 yards (J.Davis).",
+"pass_result": "C",
+"depth": 8.3,
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+44855,
+46630,
+48026,
+52515,
+52623,
+54496,
+55925
+],
+"try_this": {
+"nfl_id": 46630,
+"dp_complete": -0.0594,
+"d_arrival_yd": -0.44
+}
+},
+{
+"id": "2023123103_2843",
+"title": "Q3 04:06 \u00b7 2 & 10 \u00b7 ATL vs CHI",
+"description": "(4:06) (Shotgun) T.Heinicke pass short left intended for J.Smith INTERCEPTED by T.Stevenson at CHI 47. T.Stevenson to ATL 46 for 7 yards (B.Robinson).",
+"pass_result": "IN",
+"depth": 12.0,
+"coverage": "COVER_2_ZONE",
+"defender_ids": [
+44925,
+46085,
+48516,
+54504,
+54513,
+55921,
+56030
+],
+"try_this": {
+"nfl_id": 55921,
+"dp_complete": -0.0562,
+"d_arrival_yd": -0.5
+}
+},
+{
+"id": "2024010709_242",
+"title": "Q1 11:55 \u00b7 2 & 9 \u00b7 LAC vs KC",
+"description": "(11:55) (Shotgun) E.Stick pass incomplete deep right to J.Palmer.",
+"pass_result": "I",
+"depth": 46.1,
+"coverage": "COVER_4_ZONE",
+"defender_ids": [
+47882,
+54568,
+54600,
+54708,
+54877,
+55984,
+56265
+],
+"try_this": {
+"nfl_id": 47882,
+"dp_complete": -0.0551,
+"d_arrival_yd": -1.11
+}
+},
+{
+"id": "2024010703_3238",
+"title": "Q4 13:28 \u00b7 1 & 10 \u00b7 MIN vs DET",
+"description": "(13:28) (Shotgun) N.Mullens pass deep left to J.Addison for 42 yards, TOUCHDOWN [R.Okwara].",
+"pass_result": "C",
+"depth": 41.2,
+"coverage": "COVER_6_ZONE",
+"defender_ids": [
+44888,
+44906,
+47888,
+52571,
+53542,
+54562,
+55910
+],
+"try_this": {
+"nfl_id": 47888,
+"dp_complete": -0.0532,
+"d_arrival_yd": -2.47
+}
+},
+{
+"id": "2024010706_588",
+"title": "Q1 02:36 \u00b7 1 & 10 \u00b7 CHI vs GB",
+"description": "(2:36) (Shotgun) J.Fields pass short left to T.Scott pushed ob at CHI 43 for 12 yards (C.Valentine).",
+"pass_result": "C",
+"depth": 10.7,
+"coverage": "COVER_6_ZONE",
+"defender_ids": [
+43404,
+46087,
+46669,
+47804,
+48241,
+54487,
+56097
+],
+"try_this": {
+"nfl_id": 56097,
+"dp_complete": -0.0529,
+"d_arrival_yd": -1.41
+}
+},
+{
+"id": "2024010701_2357",
+"title": "Q3 08:29 \u00b7 2 & 13 \u00b7 CIN vs CLE",
+"description": "(8:29) (Shotgun) J.Browning pass short left to T.Irwin to CLV 40 for 9 yards (D.Harmon; T.Fields).",
+"pass_result": "C",
+"depth": 7.8,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+40039,
+53582,
+54543,
+54915,
+55124,
+56275
+],
+"try_this": {
+"nfl_id": 40039,
+"dp_complete": -0.0499,
+"d_arrival_yd": -2.16
+}
+},
+{
+"id": "2023123111_204",
+"title": "Q1 11:40 \u00b7 3 & 5 \u00b7 PIT vs SEA",
+"description": "(11:40) (Shotgun) M.Rudolph pass incomplete short right to G.Pickens (Q.Diggs) [L.Williams].",
+"pass_result": "I",
+"depth": 1.0,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+38577,
+42543,
+47891,
+47941,
+53566,
+54618,
+55869
+],
+"try_this": {
+"nfl_id": 42543,
+"dp_complete": -0.0479,
+"d_arrival_yd": -1.61
+}
+},
+{
+"id": "2024010705_519",
+"title": "Q1 05:56 \u00b7 3 & 5 \u00b7 TB vs CAR",
+"description": "(5:56) (Shotgun) B.Mayfield pass incomplete deep right to M.Evans (X.Woods).",
+"pass_result": "I",
+"depth": 38.0,
+"coverage": "COVER_6_ZONE",
+"defender_ids": [
+42816,
+43350,
+45004,
+46124,
+46527,
+52446,
+53437
+],
+"try_this": {
+"nfl_id": 45004,
+"dp_complete": -0.0478,
+"d_arrival_yd": -0.12
+}
+},
+{
+"id": "2023123111_2307",
+"title": "Q3 10:41 \u00b7 1 & 15 \u00b7 PIT vs SEA",
+"description": "(10:41) (Shotgun) M.Rudolph pass short right to P.Freiermuth to PIT 38 for 14 yards (D.Bush; J.Love).",
+"pass_result": "C",
+"depth": 4.5,
+"coverage": "COVER_4_ZONE",
+"defender_ids": [
+38577,
+42543,
+47793,
+47891,
+47941,
+54618
+],
+"try_this": {
+"nfl_id": 38577,
+"dp_complete": -0.0422,
+"d_arrival_yd": -2.19
+}
+},
+{
+"id": "2023123105_892",
+"title": "Q1 02:03 \u00b7 1 & 10 \u00b7 LV vs IND",
+"description": "(2:03) A.O'Connell pass incomplete deep left to D.Adams [D.Buckner].",
+"pass_result": "I",
+"depth": 44.2,
+"coverage": "COVER_4_ZONE",
+"defender_ids": [
+46162,
+46304,
+47947,
+54561,
+55115,
+55909,
+56086
+],
+"try_this": {
+"nfl_id": 54561,
+"dp_complete": -0.0408,
+"d_arrival_yd": -0.58
+}
+},
+{
+"id": "2024010703_1958",
+"title": "Q2 01:12 \u00b7 1 & 10 \u00b7 MIN vs DET",
+"description": "(1:12) (Shotgun) N.Mullens pass deep left to J.Jefferson ran ob at MIN 44 for 26 yards (K.Joseph).",
+"pass_result": "C",
+"depth": 21.5,
+"coverage": "COVER_6_ZONE",
+"defender_ids": [
+44888,
+44906,
+52571,
+53530,
+54562,
+55882,
+55910
+],
+"try_this": {
+"nfl_id": 54562,
+"dp_complete": -0.0402,
+"d_arrival_yd": -1.95
+}
+},
+{
+"id": "2023123000_3661",
+"title": "Q4 02:11 \u00b7 1 & 10 \u00b7 DET vs DAL",
+"description": "(2:11) (No Huddle, Shotgun) J.Goff pass short left intended for S.LaPorta INTERCEPTED by D.Wilson at DET 29. D.Wilson to DET 29 for no gain (S.LaPorta).",
+"pass_result": "IN",
+"depth": 4.8,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+38540,
+43533,
+44827,
+44904,
+47996,
+54632,
+54641
+],
+"try_this": {
+"nfl_id": 47996,
+"dp_complete": -0.0387,
+"d_arrival_yd": 0.04
+}
+},
+{
+"id": "2023123108_278",
+"title": "Q1 10:08 \u00b7 2 & 10 \u00b7 ARI vs PHI",
+"description": "(10:08) (Shotgun) K.Murray pass short left to T.McBride to PHI 32 for 4 yards (K.Byard).",
+"pass_result": "C",
+"depth": 3.7,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+43351,
+43353,
+44825,
+54808,
+55894,
+55931,
+55970
+],
+"try_this": {
+"nfl_id": 55931,
+"dp_complete": -0.0359,
+"d_arrival_yd": -1.97
+}
+},
+{
+"id": "2023123102_2315",
+"title": "Q2 01:49 \u00b7 1 & 10 \u00b7 BUF vs NE",
+"description": "(1:49) (Shotgun) J.Allen pass short left to S.Diggs to BUF 45 for 8 yards (K.Dugger, A.Austin).",
+"pass_result": "C",
+"depth": 6.9,
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+43522,
+46212,
+52445,
+52991,
+53589,
+55941,
+56117
+],
+"try_this": {
+"nfl_id": 56117,
+"dp_complete": -0.0355,
+"d_arrival_yd": -2.08
+}
+},
+{
+"id": "2023123102_1465",
+"title": "Q2 12:47 \u00b7 3 & 11 \u00b7 NE vs BUF",
+"description": "(12:47) (Shotgun) B.Zappe pass short left intended for J.Reagor INTERCEPTED by R.Douglas at NE 40. R.Douglas for 40 yards, TOUCHDOWN.",
+"pass_result": "IN",
+"depth": 5.4,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+43298,
+44911,
+46190,
+47844,
+54554,
+54650
+],
+"try_this": {
+"nfl_id": 44911,
+"dp_complete": -0.0264,
+"d_arrival_yd": -0.69
+}
+},
+{
+"id": "2023123105_3366",
+"title": "Q4 07:04 \u00b7 2 & 10 \u00b7 LV vs IND",
+"description": "(7:04) (Shotgun) A.O'Connell pass incomplete deep left to T.Tucker.",
+"pass_result": "I",
+"depth": 40.2,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+46162,
+46304,
+46407,
+47947,
+54561,
+55909,
+56086
+],
+"try_this": {
+"nfl_id": 56086,
+"dp_complete": -0.0263,
+"d_arrival_yd": -0.53
+}
+},
+{
+"id": "2024010706_455",
+"title": "Q1 05:31 \u00b7 1 & 10 \u00b7 GB vs CHI",
+"description": "(5:31) (Shotgun) J.Love pass short middle to B.Melton to CHI 23 for 7 yards (J.Sanborn).",
+"pass_result": "C",
+"depth": 5.3,
+"coverage": "COVER_2_ZONE",
+"defender_ids": [
+44925,
+46085,
+48516,
+54513,
+54781,
+55921,
+56030
+],
+"try_this": {
+"nfl_id": 46085,
+"dp_complete": -0.0263,
+"d_arrival_yd": -1.97
+}
+},
+{
+"id": "2024010713_746",
+"title": "Q1 02:29 \u00b7 1 & 10 \u00b7 BUF vs MIA",
+"description": "(2:29) (Shotgun) J.Allen pass incomplete deep right to S.Diggs.",
+"pass_result": "I",
+"depth": 44.5,
+"coverage": "COVER_4_ZONE",
+"defender_ids": [
+43294,
+43299,
+44887,
+46259,
+47934,
+52478,
+53465
+],
+"try_this": {
+"nfl_id": 46259,
+"dp_complete": -0.0262,
+"d_arrival_yd": -2.93
+}
+},
+{
+"id": "2024010709_3149",
+"title": "Q3 00:08 \u00b7 1 & 10 \u00b7 LAC vs KC",
+"description": "(:08) (Shotgun) E.Stick pass short left to D.Parham to LAC 24 for 16 yards (J.Cochrane).",
+"pass_result": "C",
+"depth": 5.1,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+43413,
+54600,
+54708,
+54877,
+55984,
+56115,
+56265
+],
+"try_this": {
+"nfl_id": 56265,
+"dp_complete": -0.0225,
+"d_arrival_yd": -2.04
+}
+},
+{
+"id": "2023123103_3929",
+"title": "Q4 04:07 \u00b7 4 & 17 \u00b7 ATL vs CHI",
+"description": "(4:07) (No Huddle, Shotgun) T.Heinicke pass deep middle intended for K.Hodge INTERCEPTED by K.Gordon at ATL 41. K.Gordon to ATL 41 for no gain (K.Hodge).",
+"pass_result": "IN",
+"depth": 22.6,
+"coverage": "COVER_2_ZONE",
+"defender_ids": [
+44925,
+46085,
+48516,
+54504,
+54513,
+55921,
+56030
+],
+"try_this": {
+"nfl_id": 54504,
+"dp_complete": -0.0215,
+"d_arrival_yd": 0.3
+}
+},
+{
+"id": "2024010712_2256",
+"title": "Q3 12:16 \u00b7 2 & 11 \u00b7 ARI vs SEA",
+"description": "(12:16) (Shotgun) K.Murray pass short left to J.Conner to ARZ 46 for 34 yards (Q.Diggs; J.Love).",
+"pass_result": "C",
+"depth": -5.8,
+"coverage": "COVER_6_ZONE",
+"defender_ids": [
+38577,
+42543,
+47891,
+47941,
+52435,
+54618
+],
+"try_this": {
+"nfl_id": 52435,
+"dp_complete": -0.0214,
+"d_arrival_yd": -1.54
+}
+},
+{
+"id": "2024010711_124",
+"title": "Q1 13:21 \u00b7 3 & 13 \u00b7 NYG vs PHI",
+"description": "(13:21) (Shotgun) T.Taylor pass incomplete deep right to J.Hyatt.",
+"pass_result": "I",
+"depth": 47.0,
+"coverage": "COVER_4_ZONE",
+"defender_ids": [
+43351,
+43353,
+46194,
+54808,
+55970,
+56242
+],
+"try_this": {
+"nfl_id": 43353,
+"dp_complete": -0.0205,
+"d_arrival_yd": -2.64
+}
+},
+{
+"id": "2023123107_1318",
+"title": "Q2 10:09 \u00b7 2 & 21 \u00b7 NYG vs LA",
+"description": "(10:09) (Shotgun) T.Taylor pass short right to D.Bellinger to NYG 14 for 5 yards (C.Rozeboom).",
+"pass_result": "C",
+"depth": 3.1,
+"coverage": "COVER_6_ZONE",
+"defender_ids": [
+44878,
+44903,
+52607,
+52844,
+53532,
+54676,
+54677
+],
+"try_this": {
+"nfl_id": 44878,
+"dp_complete": -0.0196,
+"d_arrival_yd": -1.96
+}
+},
+{
+"id": "2023123110_1487",
+"title": "Q2 04:00 \u00b7 1 & 10 \u00b7 SF vs WAS",
+"description": "(4:00) (Shotgun) B.Purdy pass deep middle to B.Aiyuk to WAS 35 for 22 yards (K.Curl; C.Holmes).",
+"pass_result": "C",
+"depth": 17.1,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+42512,
+47871,
+52624,
+54705,
+55880,
+55912
+],
+"try_this": {
+"nfl_id": 52624,
+"dp_complete": -0.0155,
+"d_arrival_yd": -1.85
+}
+},
+{
+"id": "2023123102_3037",
+"title": "Q3 03:01 \u00b7 1 & 10 \u00b7 BUF vs NE",
+"description": "(3:01) J.Allen pass incomplete deep middle to S.Diggs.",
+"pass_result": "I",
+"depth": 50.4,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+43522,
+43700,
+47826,
+52445,
+55941,
+56117
+],
+"try_this": {
+"nfl_id": 43700,
+"dp_complete": -0.0146,
+"d_arrival_yd": -1.27
+}
+},
+{
+"id": "2023123113_2407",
+"title": "Q3 07:43 \u00b7 1 & 10 \u00b7 KC vs CIN",
+"description": "(7:43) (Shotgun) P.Mahomes pass incomplete deep left to M.Valdes-Scantling.",
+"pass_result": "I",
+"depth": 43.5,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+43641,
+44872,
+47855,
+52473,
+54496,
+54525,
+55960
+],
+"try_this": {
+"nfl_id": 44872,
+"dp_complete": -0.014,
+"d_arrival_yd": -1.25
+}
+},
+{
+"id": "2024010707_1336",
+"title": "Q2 08:45 \u00b7 1 & 10 \u00b7 WAS vs DAL",
+"description": "(8:45) (Shotgun) S.Howell pass short left to C.Samuel to DAL 16 for 9 yards (J.Lewis).",
+"pass_result": "C",
+"depth": -2.6,
+"coverage": "COVER_2_ZONE",
+"defender_ids": [
+38540,
+43533,
+44827,
+44904,
+47996,
+54632,
+55149
+],
+"try_this": {
+"nfl_id": 54632,
+"dp_complete": -0.0118,
+"d_arrival_yd": -2.76
+}
+},
+{
+"id": "2023123000_458",
+"title": "Q1 08:16 \u00b7 2 & 4 \u00b7 DAL vs DET",
+"description": "(8:16) (Shotgun) D.Prescott pass incomplete deep right to B.Cooks.",
+"pass_result": "I",
+"depth": 40.1,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+44888,
+44906,
+52571,
+53530,
+54562,
+55882,
+55910
+],
+"try_this": {
+"nfl_id": 52571,
+"dp_complete": -0.0115,
+"d_arrival_yd": -0.75
+}
+},
+{
+"id": "2023123101_3380",
+"title": "Q4 13:57 \u00b7 1 & 10 \u00b7 BAL vs MIA",
+"description": "(13:57) (Shotgun) L.Jackson pass short left to R.Bateman to BLT 36 for 11 yards (J.Ramsey).",
+"pass_result": "C",
+"depth": 11.1,
+"coverage": "COVER_4_ZONE",
+"defender_ids": [
+38548,
+43294,
+43299,
+44887,
+46074,
+46259,
+53465
+],
+"try_this": {
+"nfl_id": 43299,
+"dp_complete": -0.0115,
+"d_arrival_yd": -1.73
+}
+},
+{
+"id": "2023123112_1239",
+"title": "Q2 11:13 \u00b7 2 & 7 \u00b7 LAC vs DEN",
+"description": "(11:13) (Shotgun) E.Stick pass short left to A.Erickson to DEN 20 for 27 yards (J.Simmons).",
+"pass_result": "C",
+"depth": 9.0,
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+43387,
+44893,
+48447,
+53438,
+54969
+],
+"try_this": {
+"nfl_id": 44893,
+"dp_complete": -0.0093,
+"d_arrival_yd": -0.66
+}
+},
+{
+"id": "2024010713_1609",
+"title": "Q2 02:00 \u00b7 3 & 3 \u00b7 MIA vs BUF",
+"description": "(2:00) (Shotgun) T.Tagovailoa pass deep right to C.Wilson pushed ob at BUF 12 for 24 yards (D.Jackson). Penalty on BUF-D.Jackson, Defensive Holding, declined.",
+"pass_result": "C",
+"depth": 18.7,
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+40107,
+40166,
+46190,
+52647,
+54554,
+54650,
+54696
+],
+"try_this": {
+"nfl_id": 46190,
+"dp_complete": -0.0067,
+"d_arrival_yd": -1.42
+}
+},
+{
+"id": "2024010601_403",
+"title": "Q1 09:15 \u00b7 1 & 10 \u00b7 HOU vs IND",
+"description": "(9:15) C.Stroud pass deep middle to N.Collins for 75 yards, TOUCHDOWN [D.Buckner].",
+"pass_result": "C",
+"depth": 51.3,
+"coverage": "COVER_6_ZONE",
+"defender_ids": [
+45287,
+46162,
+46304,
+47947,
+54561,
+55115,
+55909
+],
+"try_this": {
+"nfl_id": 55909,
+"dp_complete": -0.0052,
+"d_arrival_yd": -0.23
+}
+},
+{
+"id": "2023123107_3112",
+"title": "Q4 15:00 \u00b7 1 & 10 \u00b7 NYG vs LA",
+"description": "(15:00) (Shotgun) T.Taylor pass incomplete deep left to S.Barkley.",
+"pass_result": "I",
+"depth": 20.5,
+"coverage": "COVER_4_ZONE",
+"defender_ids": [
+44878,
+44903,
+52607,
+52835,
+53532,
+54676,
+54677,
+55942
+],
+"try_this": {
+"nfl_id": 44878,
+"dp_complete": -0.005,
+"d_arrival_yd": -3.55
+}
+},
+{
+"id": "2023123107_2826",
+"title": "Q3 04:50 \u00b7 1 & 10 \u00b7 NYG vs LA",
+"description": "(4:50) (Shotgun) T.Taylor pass deep right to D.Slayton for 80 yards, TOUCHDOWN.",
+"pass_result": "C",
+"depth": 52.9,
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+44878,
+44903,
+52607,
+52835,
+53532,
+54677
+],
+"try_this": {
+"nfl_id": 52607,
+"dp_complete": -0.0036,
+"d_arrival_yd": -1.38
+}
+},
+{
+"id": "2023123113_488",
+"title": "Q1 05:48 \u00b7 2 & 1 \u00b7 KC vs CIN",
+"description": "(5:48) (Shotgun) P.Mahomes pass short right to N.Gray to KC 37 for 3 yards (A.Davis-Gaither).",
+"pass_result": "C",
+"depth": 0.5,
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+44872,
+47855,
+52473,
+52515,
+54496,
+54525,
+55960
+],
+"try_this": {
+"nfl_id": 54496,
+"dp_complete": -0.0035,
+"d_arrival_yd": -2.77
+}
+},
+{
+"id": "2023123111_3841",
+"title": "Q4 02:00 \u00b7 1 & 10 \u00b7 PIT vs SEA",
+"description": "(2:00) (Shotgun) M.Rudolph pass short right to G.Pickens to SEA 20 for 24 yards (J.Love).",
+"pass_result": "C",
+"depth": 8.4,
+"coverage": "COVER_0_MAN",
+"defender_ids": [
+38577,
+42543,
+47793,
+47891,
+47941,
+54618,
+55902
+],
+"try_this": {
+"nfl_id": 47891,
+"dp_complete": -0.0034,
+"d_arrival_yd": -1.3
+}
+},
+{
+"id": "2024010708_1019",
+"title": "Q2 10:44 \u00b7 2 & 22 \u00b7 DEN vs LV",
+"description": "(10:44) (Shotgun) J.Stidham pass short left to J.Jeudy for 24 yards, TOUCHDOWN.",
+"pass_result": "C",
+"depth": 3.3,
+"coverage": "COVER_4_ZONE",
+"defender_ids": [
+46729,
+46902,
+47974,
+53472,
+53509,
+53596,
+54586
+],
+"try_this": {
+"nfl_id": 53509,
+"dp_complete": -0.0027,
+"d_arrival_yd": -2.0
+}
+},
+{
+"id": "2024010600_1679",
+"title": "Q2 01:16 \u00b7 3 & 6 \u00b7 PIT vs BAL",
+"description": "(1:16) (Shotgun) M.Rudolph pass short left to P.Freiermuth pushed ob at BLT 43 for 13 yards (M.Williams).",
+"pass_result": "C",
+"depth": 4.8,
+"coverage": "COVER_4_ZONE",
+"defender_ids": [
+44854,
+45395,
+47817,
+48364,
+52436,
+52627,
+53533
+],
+"try_this": {
+"nfl_id": 53533,
+"dp_complete": -0.002,
+"d_arrival_yd": -2.21
+}
+},
+{
+"id": "2024010709_1877",
+"title": "Q2 02:00 \u00b7 2 & 8 \u00b7 KC vs LAC",
+"description": "(2:00) (Shotgun) B.Gabbert pass short left to J.Ross pushed ob at KC 35 for 7 yards (D.James).",
+"pass_result": "C",
+"depth": 5.1,
+"coverage": "COVER_4_ZONE",
+"defender_ids": [
+42388,
+45571,
+46086,
+52594,
+53476,
+53614,
+54679
+],
+"try_this": {
+"nfl_id": 45571,
+"dp_complete": -0.0016,
+"d_arrival_yd": -1.69
+}
+},
+{
+"id": "2023123114_62",
+"title": "Q1 14:56 \u00b7 1 & 10 \u00b7 GB vs MIN",
+"description": "(14:56) (Shotgun) J.Love pass incomplete deep middle to J.Reed.",
+"pass_result": "I",
+"depth": 43.8,
+"coverage": "COVER_2_ZONE",
+"defender_ids": [
+38559,
+42427,
+46165,
+52613,
+53519,
+53554,
+54583,
+56527
+],
+"try_this": {
+"nfl_id": 38559,
+"dp_complete": -0.0011,
+"d_arrival_yd": -0.73
+}
+},
+{
+"id": "2023123106_3151",
+"title": "Q4 07:20 \u00b7 2 & 10 \u00b7 CAR vs JAX",
+"description": "(7:20) (Shotgun) B.Young pass incomplete deep right to D.Chark.",
+"pass_result": "I",
+"depth": 39.2,
+"coverage": "COVER_4_ZONE",
+"defender_ids": [
+44926,
+46456,
+47790,
+48508,
+53462,
+54492
+],
+"try_this": {
+"nfl_id": 46456,
+"dp_complete": -0.0009,
+"d_arrival_yd": 0.0
+}
+},
+{
+"id": "2023123114_1878",
+"title": "Q2 00:54 \u00b7 3 & 1 \u00b7 GB vs MIN",
+"description": "(:54) (Shotgun) J.Love pass incomplete deep middle to J.Reed.",
+"pass_result": "I",
+"depth": 53.1,
+"coverage": "COVER_2_ZONE",
+"defender_ids": [
+38559,
+42427,
+52613,
+53554,
+54583,
+55967,
+56527
+],
+"try_this": {
+"nfl_id": 52613,
+"dp_complete": -0.0009,
+"d_arrival_yd": -2.39
+}
+},
+{
+"id": "2024010601_1950",
+"title": "Q2 00:54 \u00b7 2 & 15 \u00b7 IND vs HOU",
+"description": "(:54) (Shotgun) G.Minshew pass incomplete deep left to M.Alie-Cox.",
+"pass_result": "I",
+"depth": 38.2,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+42441,
+43474,
+44964,
+47940,
+54468,
+54502,
+54540
+],
+"try_this": {
+"nfl_id": 42441,
+"dp_complete": -0.0008,
+"d_arrival_yd": -0.98
+}
+},
+{
+"id": "2023122800_138",
+"title": "Q1 14:12 \u00b7 3 & 15 \u00b7 CLE vs NYJ",
+"description": "(14:12) (Shotgun) J.Flacco pass short left to D.Njoku to NYJ 44 for 36 yards (J.Whitehead).",
+"pass_result": "C",
+"depth": 3.5,
+"coverage": "COVER_4_ZONE",
+"defender_ids": [
+41243,
+46186,
+46211,
+47881,
+53583,
+54469,
+54833
+],
+"try_this": {
+"nfl_id": 53583,
+"dp_complete": -0.0006,
+"d_arrival_yd": -2.12
+}
+},
+{
+"id": "2023123104_80",
+"title": "Q1 14:24 \u00b7 2 & 6 \u00b7 TEN vs HOU",
+"description": "(14:24) W.Levis pass incomplete deep middle to T.Burks.",
+"pass_result": "I",
+"depth": 48.7,
+"coverage": "COVER_4_ZONE",
+"defender_ids": [
+42391,
+42441,
+43474,
+44964,
+54468,
+54502,
+54540
+],
+"try_this": {
+"nfl_id": 43474,
+"dp_complete": -0.0006,
+"d_arrival_yd": -1.07
+}
+},
+{
+"id": "2023123108_1048",
+"title": "Q2 12:01 \u00b7 3 & 7 \u00b7 ARI vs PHI",
+"description": "(12:01) (Shotgun) K.Murray pass deep left intended for Mi.Wilson INTERCEPTED by S.Brown [J.Sweat] at PHI 1. S.Brown for 99 yards, TOUCHDOWN.",
+"pass_result": "IN",
+"depth": 19.3,
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+43351,
+43353,
+45345,
+46194,
+55931,
+55970,
+56242
+],
+"try_this": {
+"nfl_id": 55931,
+"dp_complete": -0.0006,
+"d_arrival_yd": -0.14
+}
+},
+{
+"id": "2023123112_2276",
+"title": "Q2 00:16 \u00b7 1 & 10 \u00b7 DEN vs LAC",
+"description": "(:16) (Shotgun) J.Stidham pass deep right to J.Jeudy ran ob at LAC 33 for 41 yards (D.James).",
+"pass_result": "C",
+"depth": 18.4,
+"coverage": "COVER_2_ZONE",
+"defender_ids": [
+42388,
+45571,
+46086,
+52594,
+52764,
+53476,
+53614
+],
+"try_this": {
+"nfl_id": 46086,
+"dp_complete": -0.0002,
+"d_arrival_yd": -1.7
+}
+},
+{
+"id": "2024010705_789",
+"title": "Q1 01:14 \u00b7 1 & 15 \u00b7 TB vs CAR",
+"description": "(1:14) (Shotgun) B.Mayfield pass incomplete deep right to T.Palmer.",
+"pass_result": "I",
+"depth": 34.5,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+43350,
+45004,
+46124,
+46527,
+52472,
+53437
+],
+"try_this": {
+"nfl_id": 53437,
+"dp_complete": -0.0002,
+"d_arrival_yd": -0.53
+}
+},
+{
+"id": "2024010703_2415",
+"title": "Q3 10:52 \u00b7 1 & 10 \u00b7 DET vs MIN",
+"description": "(10:52) J.Goff pass incomplete deep middle to A.St. Brown.",
+"pass_result": "I",
+"depth": 48.8,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+38559,
+42427,
+47828,
+53554,
+54507
+],
+"try_this": {
+"nfl_id": 38559,
+"dp_complete": -0.0001,
+"d_arrival_yd": -1.51
+}
+},
+{
+"id": "2023122800_4343",
+"title": "Q4 02:49 \u00b7 1 & 10 \u00b7 NYJ vs CLE",
+"description": "(2:49) (Shotgun) T.Siemian pass short right to K.Yeboah to NYJ 30 for 8 yards (D.Ward).",
+"pass_result": "C",
+"depth": -3.2,
+"coverage": "COVER_2_ZONE",
+"defender_ids": [
+46073,
+47846,
+47863,
+53455,
+53481,
+54533,
+56405
+]
+},
+{
+"id": "2023123104_755",
+"title": "Q1 02:02 \u00b7 2 & 8 \u00b7 HOU vs TEN",
+"description": "(2:02) (Shotgun) C.Stroud pass short right to D.Singletary pushed ob at HST 11 for 3 yards (E.Molden) [H.Landry].",
+"pass_result": "C",
+"depth": -6.1,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+47822,
+48268,
+52535,
+53529,
+53564,
+56573,
+56673
+]
+},
+{
+"id": "2023123110_3507",
+"title": "Q4 01:10 \u00b7 3 & 8 \u00b7 WAS vs SF",
+"description": "(1:10) (Shotgun) S.Howell pass incomplete deep left to T.McLaurin.",
+"pass_result": "I",
+"depth": 45.2,
+"coverage": "COVER_4_ZONE",
+"defender_ids": [
+39908,
+40031,
+46127,
+46157,
+54637,
+56020,
+56081
+],
+"try_this": {
+"nfl_id": 56020,
+"dp_complete": 0.0,
+"d_arrival_yd": -0.33
+}
+},
+{
+"id": "2023123112_1291",
+"title": "Q2 09:56 \u00b7 2 & 8 \u00b7 LAC vs DEN",
+"description": "(9:56) (Shotgun) E.Stick pass incomplete deep right to A.Ekeler.",
+"pass_result": "I",
+"depth": 19.9,
+"coverage": "COVER_4_ZONE",
+"defender_ids": [
+42929,
+43387,
+44893,
+46175,
+48447,
+53438,
+54969
+],
+"try_this": {
+"nfl_id": 44893,
+"dp_complete": -0.0,
+"d_arrival_yd": -2.94
+}
+},
+{
+"id": "2023123113_188",
+"title": "Q1 11:36 \u00b7 1 & 10 \u00b7 CIN vs KC",
+"description": "(11:36) (Shotgun) J.Browning pass short left to C.Brown pushed ob at 50 for 4 yards (W.Gay).",
+"pass_result": "C",
+"depth": -5.2,
+"coverage": "COVER_4_ZONE",
+"defender_ids": [
+46137,
+47882,
+52471,
+52546,
+53487,
+54486,
+54568
+]
+},
+{
+"id": "2024010601_167",
+"title": "Q1 13:02 \u00b7 1 & 10 \u00b7 IND vs HOU",
+"description": "(13:02) (No Huddle, Shotgun) G.Minshew pass short left to M.Pittman to HST 45 for 9 yards (K.Davis) [K.Hinish].",
+"pass_result": "C",
+"depth": 1.7,
+"coverage": "COVER_4_ZONE",
+"defender_ids": [
+42441,
+43474,
+44964,
+47940,
+54468,
+54502,
+54540
+]
+},
+{
+"id": "2024010708_2326",
+"title": "Q3 13:52 \u00b7 1 & 10 \u00b7 DEN vs LV",
+"description": "(13:52) Q.Bailey reported in as eligible.  J.Stidham pass short middle to J.Williams to DEN 38 for 9 yards (R.Spillane; M.Epps).",
+"pass_result": "C",
+"depth": 1.3,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+46902,
+47974,
+52547,
+53472,
+53509,
+53596,
+54586
+]
+},
+{
+"id": "2023123108_2221",
+"title": "Q3 08:48 \u00b7 2 & 6 \u00b7 ARI vs PHI",
+"description": "(8:48) (Shotgun) K.Murray pass short left to M.Carter for 6 yards, TOUCHDOWN.",
+"pass_result": "C",
+"depth": -1.1,
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+43351,
+43353,
+45345,
+46105,
+54808,
+56242
+],
+"try_this": {
+"nfl_id": 54808,
+"dp_complete": 0.0002,
+"d_arrival_yd": -2.11
+}
+},
+{
+"id": "2023123104_184",
+"title": "Q1 13:31 \u00b7 2 & 6 \u00b7 HOU vs TEN",
+"description": "(13:31) (Shotgun) C.Stroud pass short right to D.Singletary to HST 39 for 3 yards (O.Reese).",
+"pass_result": "C",
+"depth": 0.7,
+"coverage": "COVER_4_ZONE",
+"defender_ids": [
+47822,
+48268,
+52535,
+53529,
+54500,
+56573,
+56673
+],
+"try_this": {
+"nfl_id": 47822,
+"dp_complete": 0.0006,
+"d_arrival_yd": -1.9
+}
+},
+{
+"id": "2024010702_3960",
+"title": "Q4 02:00 \u00b7 2 & 2 \u00b7 JAX vs TEN",
+"description": "(2:00) (Shotgun) T.Lawrence pass incomplete deep left to C.Ridley [A.Key].",
+"pass_result": "I",
+"depth": 40.1,
+"coverage": "COVER_4_ZONE",
+"defender_ids": [
+46097,
+47822,
+48268,
+52535,
+53529,
+54500,
+56673
+],
+"try_this": {
+"nfl_id": 56673,
+"dp_complete": 0.0009,
+"d_arrival_yd": -3.97
+}
+},
+{
+"id": "2024010711_3277",
+"title": "Q4 13:44 \u00b7 1 & 10 \u00b7 PHI vs NYG",
+"description": "(13:44) (Shotgun) M.Mariota pass short left to Q.Watkins ran ob at PHI 29 for 10 yards (T.Hawkins).",
+"pass_result": "C",
+"depth": 6.8,
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+44830,
+47872,
+54546,
+54579,
+54611,
+56074
+],
+"try_this": {
+"nfl_id": 54611,
+"dp_complete": 0.0012,
+"d_arrival_yd": -1.33
+}
+},
+{
+"id": "2023123000_2876",
+"title": "Q4 14:21 \u00b7 2 & 12 \u00b7 DET vs DAL",
+"description": "(14:21) (Shotgun) J.Goff pass deep middle to J.Williams to DAL 14 for 63 yards (D.Bland) [M.Parsons].",
+"pass_result": "C",
+"depth": 42.1,
+"coverage": "COVER_4_ZONE",
+"defender_ids": [
+38540,
+43533,
+44827,
+44904,
+47996,
+54632,
+54641
+],
+"try_this": {
+"nfl_id": 44827,
+"dp_complete": 0.0015,
+"d_arrival_yd": -1.84
+}
+},
+{
+"id": "2023123107_1956",
+"title": "Q2 01:07 \u00b7 1 & 10 \u00b7 LA vs NYG",
+"description": "(1:07) (Shotgun) M.Stafford pass short middle to D.Robinson to LA 43 for 16 yards (A.Jackson). FUMBLES (A.Jackson), RECOVERED by NYG-D.Belton at LA 45. D.Belton to LA 43 for 2 yards (C.Kupp; D.Robinson).",
+"pass_result": "C",
+"depth": 4.2,
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+44830,
+52416,
+52444,
+53854,
+54546,
+54579
+],
+"try_this": {
+"nfl_id": 52444,
+"dp_complete": 0.0016,
+"d_arrival_yd": -1.94
+}
+},
+{
+"id": "2023123106_602",
+"title": "Q1 04:26 \u00b7 4 & 3 \u00b7 CAR vs JAX",
+"description": "(4:26) (Shotgun) B.Young pass short right to A.Thielen pushed ob at JAX 24 for 14 yards (A.Cisco) [F.Oluokun].",
+"pass_result": "C",
+"depth": 2.2,
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+44926,
+46456,
+53462,
+53494,
+56025
+],
+"try_this": {
+"nfl_id": 44926,
+"dp_complete": 0.002,
+"d_arrival_yd": -1.5
+}
+},
+{
+"id": "2023122800_432",
+"title": "Q1 08:14 \u00b7 3 & 5 \u00b7 NYJ vs CLE",
+"description": "(8:14) (Shotgun) T.Siemian pass short middle to Bre.Hall for 21 yards, TOUCHDOWN.",
+"pass_result": "C",
+"depth": -0.4,
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+46073,
+47846,
+53455,
+53481,
+54533,
+56405
+],
+"try_this": {
+"nfl_id": 54533,
+"dp_complete": 0.0021,
+"d_arrival_yd": -1.79
+}
+},
+{
+"id": "2024010701_2382",
+"title": "Q3 07:47 \u00b7 3 & 4 \u00b7 CIN vs CLE",
+"description": "(7:47) (Shotgun) J.Browning pass incomplete short right to A.Iosivas (V.Gray).",
+"pass_result": "I",
+"depth": 3.4,
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+40039,
+48588,
+53582,
+54915,
+55124,
+56007,
+56275
+],
+"try_this": {
+"nfl_id": 56007,
+"dp_complete": 0.003,
+"d_arrival_yd": -2.0
+}
+},
+{
+"id": "2024010712_1271",
+"title": "Q2 08:33 \u00b7 3 & 8 \u00b7 SEA vs ARI",
+"description": "(8:33) (Shotgun) G.Smith pass deep middle to T.Lockett to ARZ 22 for 37 yards (A.Chachere).",
+"pass_result": "C",
+"depth": 18.0,
+"coverage": "COVER_2_ZONE",
+"defender_ids": [
+44848,
+46657,
+46807,
+49410,
+52863,
+53445,
+56353
+],
+"try_this": {
+"nfl_id": 53445,
+"dp_complete": 0.0032,
+"d_arrival_yd": -1.64
+}
+},
+{
+"id": "2023123102_668",
+"title": "Q1 08:41 \u00b7 1 & 10 \u00b7 NE vs BUF",
+"description": "(8:41) (Shotgun) B.Zappe pass short left intended for D.Parker INTERCEPTED by R.Douglas at NE 24. R.Douglas to NE 14 for 10 yards (P.Brown).",
+"pass_result": "IN",
+"depth": 5.8,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+40107,
+40166,
+44911,
+46190,
+48482,
+54650
+],
+"try_this": {
+"nfl_id": 44911,
+"dp_complete": 0.0046,
+"d_arrival_yd": -1.05
+}
+},
+{
+"id": "2023123111_2207",
+"title": "Q3 10:55 \u00b7 3 & 4 \u00b7 SEA vs PIT",
+"description": "(10:55) (Shotgun) G.Smith pass incomplete short left to T.Lockett.",
+"pass_result": "I",
+"depth": 6.0,
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+37078,
+42390,
+43325,
+43400,
+46652,
+46698,
+55897
+],
+"try_this": {
+"nfl_id": 46698,
+"dp_complete": 0.0062,
+"d_arrival_yd": -1.12
+}
+},
+{
+"id": "2023123104_613",
+"title": "Q1 04:21 \u00b7 4 & 1 \u00b7 TEN vs HOU",
+"description": "(4:21) (No Huddle) W.Levis pass short right to D.Hopkins to HST 43 for 12 yards (J.Pitre).",
+"pass_result": "C",
+"depth": 10.6,
+"coverage": "COVER_2_ZONE",
+"defender_ids": [
+42441,
+43474,
+47940,
+54468,
+54502
+],
+"try_this": {
+"nfl_id": 54468,
+"dp_complete": 0.0065,
+"d_arrival_yd": -1.65
+}
+},
+{
+"id": "2024010700_3687",
+"title": "Q4 08:18 \u00b7 3 & 6 \u00b7 ATL vs NO",
+"description": "(8:18) (No Huddle, Shotgun) D.Ridder pass incomplete short left to D.London.",
+"pass_result": "I",
+"depth": 4.1,
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+38607,
+40017,
+47810,
+47915,
+53505,
+54514,
+56011
+],
+"try_this": {
+"nfl_id": 47915,
+"dp_complete": 0.0101,
+"d_arrival_yd": -1.86
+}
+},
+{
+"id": "2024010707_3155",
+"title": "Q4 13:40 \u00b7 2 & 10 \u00b7 DAL vs WAS",
+"description": "(13:40) (Shotgun) D.Prescott pass short right to J.Ferguson to DAL 34 for 15 yards (K.Hudson).",
+"pass_result": "C",
+"depth": 8.5,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+46680,
+47871,
+52512,
+52570,
+53503,
+55880
+],
+"try_this": {
+"nfl_id": 52512,
+"dp_complete": 0.0114,
+"d_arrival_yd": -2.13
+}
+},
+{
+"id": "2023123112_849",
+"title": "Q1 02:29 \u00b7 3 & 5 \u00b7 LAC vs DEN",
+"description": "(2:29) (Shotgun) E.Stick pass incomplete deep left to Q.Johnston.",
+"pass_result": "I",
+"depth": 22.0,
+"coverage": "COVER_2_ZONE",
+"defender_ids": [
+42929,
+43387,
+44893,
+46175,
+47848,
+48447,
+53438,
+54969
+],
+"try_this": {
+"nfl_id": 53438,
+"dp_complete": 0.0128,
+"d_arrival_yd": 0.2
+}
+},
+{
+"id": "2023123102_201",
+"title": "Q1 13:06 \u00b7 1 & 10 \u00b7 NE vs BUF",
+"description": "(13:06) (Shotgun) B.Zappe pass short left intended for M.Gesicki INTERCEPTED by E.Oliver (R.Douglas) at NE 21. E.Oliver to NE 21 for no gain.",
+"pass_result": "IN",
+"depth": 3.4,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+40107,
+40166,
+44911,
+46190,
+48482,
+54554,
+54650
+],
+"try_this": {
+"nfl_id": 48482,
+"dp_complete": 0.0133,
+"d_arrival_yd": -1.98
+}
+},
+{
+"id": "2023123113_3933",
+"title": "Q4 01:14 \u00b7 4 & 27 \u00b7 CIN vs KC",
+"description": "(1:14) (Shotgun) J.Browning pass incomplete deep right to T.Higgins (J.Williams).",
+"pass_result": "I",
+"depth": 38.7,
+"coverage": "COVER_4_ZONE",
+"defender_ids": [
+46137,
+47882,
+52546,
+53487,
+54486,
+54600,
+55984
+],
+"try_this": {
+"nfl_id": 55984,
+"dp_complete": 0.0152,
+"d_arrival_yd": 0.0
+}
+},
+{
+"id": "2023123101_1855",
+"title": "Q2 02:01 \u00b7 1 & 10 \u00b7 MIA vs BAL",
+"description": "(2:01) (No Huddle, Shotgun) T.Tagovailoa pass short left intended for C.Wilson INTERCEPTED by R.Smith at BLT 32. R.Smith pushed ob at MIA 38 for 30 yards (L.Cotton).",
+"pass_result": "IN",
+"depth": 10.3,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+41269,
+42393,
+44854,
+45395,
+46077,
+47817,
+52436,
+52627
+],
+"try_this": {
+"nfl_id": 46077,
+"dp_complete": 0.018,
+"d_arrival_yd": 0.52
+}
+},
+{
+"id": "2023123111_1333",
+"title": "Q2 06:40 \u00b7 1 & 10 \u00b7 SEA vs PIT",
+"description": "(6:40) (Shotgun) G.Smith pass incomplete short right to N.Fant. PIT-J.Porter was injured during the play.",
+"pass_result": "I",
+"depth": 17.7,
+"coverage": "COVER_0_MAN",
+"defender_ids": [
+37078,
+43325,
+43400,
+46698,
+55897
+],
+"try_this": {
+"nfl_id": 46698,
+"dp_complete": 0.0198,
+"d_arrival_yd": -1.0
+}
+},
+{
+"id": "2024010704_393",
+"title": "Q1 09:04 \u00b7 3 & 8 \u00b7 NYJ vs NE",
+"description": "(9:04) (Shotgun) T.Siemian pass incomplete deep left to X.Gipson (J.Peppers).",
+"pass_result": "I",
+"depth": 24.3,
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+43522,
+43700,
+44837,
+46212,
+52991,
+53589
+],
+"try_this": {
+"nfl_id": 44837,
+"dp_complete": 0.0241,
+"d_arrival_yd": -1.65
+}
+},
+{
+"id": "2024010703_1110",
+"title": "Q2 13:43 \u00b7 1 & 10 \u00b7 MIN vs DET",
+"description": "(13:43) (Shotgun) N.Mullens pass incomplete deep right to J.Addison.",
+"pass_result": "I",
+"depth": 38.8,
+"coverage": "COVER_6_ZONE",
+"defender_ids": [
+44888,
+44906,
+47888,
+52571,
+53542,
+54562
+],
+"try_this": {
+"nfl_id": 52571,
+"dp_complete": 0.0279,
+"d_arrival_yd": -0.04
+}
+},
+{
+"id": "2023123107_3642",
+"title": "Q4 08:43 \u00b7 4 & 1 \u00b7 NYG vs LA",
+"description": "(8:43) (Shotgun) T.Taylor pass short middle to J.Hyatt to LA 34 for -1 yards (A.Witherspoon).",
+"pass_result": "C",
+"depth": 0.0,
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+44878,
+44903,
+52607,
+52835,
+53532,
+54607,
+54676
+],
+"try_this": {
+"nfl_id": 53532,
+"dp_complete": 0.0318,
+"d_arrival_yd": -1.96
+}
+},
+{
+"id": "2023123102_2024",
+"title": "Q2 05:51 \u00b7 1 & 16 \u00b7 BUF vs NE",
+"description": "(5:51) J.Allen pass deep left intended for D.Kincaid INTERCEPTED by A.Austin at NE 11. A.Austin ran ob at NE 11 for no gain.",
+"pass_result": "IN",
+"depth": 35.8,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+43522,
+43700,
+46212,
+47826,
+52445,
+55941,
+56117
+],
+"try_this": {
+"nfl_id": 56117,
+"dp_complete": 0.0342,
+"d_arrival_yd": 0.48
+}
+},
+{
+"id": "2024010703_701",
+"title": "Q1 03:28 \u00b7 3 & 1 \u00b7 DET vs MIN",
+"description": "(3:28) (Shotgun) J.Goff pass incomplete short right to S.LaPorta (H.Smith).",
+"pass_result": "I",
+"depth": 2.5,
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+38559,
+47828,
+52613,
+53554,
+54507,
+56527
+],
+"try_this": {
+"nfl_id": 47828,
+"dp_complete": 0.035,
+"d_arrival_yd": -1.89
+}
+},
+{
+"id": "2023123110_606",
+"title": "Q1 04:19 \u00b7 3 & 9 \u00b7 SF vs WAS",
+"description": "(4:19) (Shotgun) B.Purdy pass deep right to B.Aiyuk to WAS 28 for 17 yards (T.Castro-Fields, T.Burgess).",
+"pass_result": "C",
+"depth": 17.4,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+47871,
+52512,
+52570,
+52624,
+54686,
+55880
+],
+"try_this": {
+"nfl_id": 54686,
+"dp_complete": 0.0557,
+"d_arrival_yd": 0.42
+}
+},
+{
+"id": "2023123000_698",
+"title": "Q1 03:40 \u00b7 3 & 13 \u00b7 DAL vs DET",
+"description": "(3:40) (Shotgun) D.Prescott pass deep right to C.Lamb for 92 yards, TOUCHDOWN.",
+"pass_result": "C",
+"depth": 40.0,
+"coverage": "COVER_0_MAN",
+"defender_ids": [
+44906,
+52571,
+53530,
+54562,
+55910
+],
+"try_this": {
+"nfl_id": 52571,
+"dp_complete": 0.0619,
+"d_arrival_yd": -1.2
+}
+},
+{
+"id": "2024010700_2660",
+"title": "Q3 09:02 \u00b7 2 & 10 \u00b7 NO vs ATL",
+"description": "(9:02) D.Carr pass deep right to R.Shaheed for 39 yards, TOUCHDOWN.",
+"pass_result": "C",
+"depth": 44.5,
+"coverage": "COVER_2_MAN",
+"defender_ids": [
+46099,
+46123,
+46303,
+52424,
+53469,
+55175,
+55978
+],
+"try_this": {
+"nfl_id": 53469,
+"dp_complete": 0.0732,
+"d_arrival_yd": 0.46
+}
+},
+{
+"id": "2023123108_1789",
+"title": "Q2 00:38 \u00b7 2 & 1 \u00b7 PHI vs ARI",
+"description": "(:38) (Shotgun) J.Hurts pass incomplete deep left to D.Smith (S.Thomas).",
+"pass_result": "I",
+"depth": 39.7,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+43986,
+44848,
+46657,
+46807,
+49410,
+52863,
+56353
+],
+"try_this": {
+"nfl_id": 56353,
+"dp_complete": 0.0753,
+"d_arrival_yd": 0.3
+}
+},
+{
+"id": "2023123112_979",
+"title": "Q1 00:24 \u00b7 2 & 1 \u00b7 DEN vs LAC",
+"description": "(:24) Q.Bailey reported in as eligible.  J.Stidham pass incomplete deep left to P.Dorsett (D.James, A.Gilman).",
+"pass_result": "I",
+"depth": 48.8,
+"coverage": "COVER_6_ZONE",
+"defender_ids": [
+42388,
+45571,
+46086,
+52594,
+53476,
+53614
+],
+"try_this": {
+"nfl_id": 46086,
+"dp_complete": 0.1004,
+"d_arrival_yd": -0.17
+}
+},
+{
+"id": "2023122800_3463",
+"title": "Q4 13:39 \u00b7 3 & 6 \u00b7 NYJ vs CLE",
+"description": "(13:39) (Shotgun) T.Siemian pass incomplete short left to G.Wilson.",
+"pass_result": "I",
+"depth": 5.6,
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+46073,
+47846,
+47863,
+53455,
+54533,
+56405
+],
+"try_this": {
+"nfl_id": 53455,
+"dp_complete": 0.1085,
+"d_arrival_yd": -2.36
+}
+},
+{
+"id": "2024010704_3009",
+"title": "Q4 14:06 \u00b7 1 & 10 \u00b7 NE vs NYJ",
+"description": "(14:06) (Shotgun) B.Zappe pass incomplete short left to J.Reagor (D.Reed).",
+"pass_result": "I",
+"depth": 13.5,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+41243,
+46211,
+47881,
+52476,
+53583,
+54469,
+54833
+],
+"try_this": {
+"nfl_id": 46211,
+"dp_complete": 0.1341,
+"d_arrival_yd": 0.22
+}
+},
+{
+"id": "2023123111_239",
+"title": "Q1 11:30 \u00b7 4 & 5 \u00b7 PIT vs SEA",
+"description": "(11:30) (Shotgun) M.Rudolph pass incomplete deep left to G.Pickens (T.Woolen).",
+"pass_result": "I",
+"depth": 22.3,
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+42543,
+47891,
+53566,
+54618,
+55869
+],
+"try_this": {
+"nfl_id": 54618,
+"dp_complete": 0.1508,
+"d_arrival_yd": 0.39
+}
+},
+{
+"id": "2023123111_364",
+"title": "Q1 09:44 \u00b7 1 & 10 \u00b7 PIT vs SEA",
+"description": "(9:44) (Shotgun) M.Rudolph pass deep right to D.Johnson to PIT 36 for 16 yards. FUMBLES, RECOVERED by SEA-M.Jackson at PIT 37. M.Jackson to PIT 46 for -9 yards (G.Pickens). The Replay Official reviewed the ball was inbounds ruling, and the play was REVERSED. (Shotgun) M.Rudolph pass deep right to D.Johnson to PIT 36 for 16 yards. FUMBLES, ball out of bounds at PIT 37.",
+"pass_result": "C",
+"depth": 15.9,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+38577,
+42543,
+47793,
+47891,
+47941,
+54618,
+55869
+],
+"try_this": {
+"nfl_id": 47941,
+"dp_complete": 0.1532,
+"d_arrival_yd": 0.29
+}
+},
+{
+"id": "2023122800_932",
+"title": "Q1 02:12 \u00b7 1 & 10 \u00b7 NYJ vs CLE",
+"description": "(2:12) T.Siemian pass short middle intended for G.Wilson INTERCEPTED by R.Hickman at NYJ 30. R.Hickman for 30 yards, TOUCHDOWN.",
+"pass_result": "IN",
+"depth": 10.8,
+"coverage": "COVER_2_ZONE",
+"defender_ids": [
+40039,
+47863,
+53455,
+53481,
+53582,
+54533,
+56405
+],
+"try_this": {
+"nfl_id": 56405,
+"dp_complete": 0.1575,
+"d_arrival_yd": 0.29
+}
+},
+{
+"id": "2023123000_481",
+"title": "Q1 08:10 \u00b7 3 & 4 \u00b7 DAL vs DET",
+"description": "(8:10) (Shotgun) D.Prescott pass short right intended for C.Lamb INTERCEPTED by I.Melifonwu at DET 19. I.Melifonwu to DET 43 for 24 yards (C.Lamb).",
+"pass_result": "IN",
+"depth": 13.3,
+"coverage": "COVER_2_ZONE",
+"defender_ids": [
+44888,
+44906,
+44937,
+52571,
+53530,
+54562,
+55910
+],
+"try_this": {
+"nfl_id": 53530,
+"dp_complete": 0.2207,
+"d_arrival_yd": 0.92
+}
+},
+{
+"id": "2023123109_976",
+"title": "Q2 12:03 \u00b7 2 & 7 \u00b7 TB vs NO",
+"description": "(12:03) (Shotgun) B.Mayfield pass deep left intended for T.Palmer INTERCEPTED by A.Taylor at NO 2. A.Taylor to NO 2 for no gain (C.Otton). NO-N.Sewell was injured during the play.",
+"pass_result": "IN",
+"depth": 31.1,
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+38607,
+40017,
+47810,
+53489,
+53505,
+54514,
+55132
+],
+"try_this": {
+"nfl_id": 54514,
+"dp_complete": 0.2983,
+"d_arrival_yd": 0.97
+}
+},
+{
+"id": "2024010713_158",
+"title": "Q1 12:49 \u00b7 3 & 7 \u00b7 MIA vs BUF",
+"description": "(12:49) (Shotgun) T.Tagovailoa pass deep left intended for T.Hill INTERCEPTED by C.Benford at BUF 16. C.Benford to BUF 16 for no gain (T.Hill).",
+"pass_result": "IN",
+"depth": 32.9,
+"coverage": "COVER_3_ZONE",
+"defender_ids": [
+40107,
+40166,
+44911,
+46190,
+47844,
+54554,
+54650
+],
+"try_this": {
+"nfl_id": 54650,
+"dp_complete": 0.3112,
+"d_arrival_yd": 0.43
+}
+},
+{
+"id": "2024010710_1882",
+"title": "Q2 00:16 \u00b7 3 & 4 \u00b7 SF vs LA",
+"description": "(:16) (Shotgun) S.Darnold pass short right to R.Bell for 5 yards, TOUCHDOWN.",
+"pass_result": "C",
+"depth": 6.8,
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+44878,
+44903,
+52844,
+54607,
+54676,
+54718,
+55212
+],
+"try_this": {
+"nfl_id": 54676,
+"dp_complete": 0.3394,
+"d_arrival_yd": 0.52
+}
+},
+{
+"id": "2023122800_1483",
+"title": "Q2 10:37 \u00b7 3 & 3 \u00b7 CLE vs NYJ",
+"description": "(10:37) (Shotgun) J.Flacco pass deep right to E.Moore to NYJ 48 for 24 yards (J.Whitehead).",
+"pass_result": "C",
+"depth": 12.8,
+"coverage": "COVER_1_MAN",
+"defender_ids": [
+41243,
+46186,
+46211,
+47881,
+53583,
+54469,
+54833
+],
+"try_this": {
+"nfl_id": 53583,
+"dp_complete": 0.3405,
+"d_arrival_yd": 0.72
+}
 }
 ]
