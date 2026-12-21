@@ -9,7 +9,8 @@ import { FpsChip } from '../ui/FpsChip'
 import { runWhatIf } from '../model/runWhatIf'
 import { QualityToggle } from '../ui/QualityToggle'
 import { suggestCloser } from '../lib/story'
-import { type Delta, deltasFromStats } from '../lib/whatifDelta'
+import { type Delta, deltasFromStats, formatPts } from '../lib/whatifDelta'
+import type { PlayIndexEntry } from '../data/types'
 
 const noCinematic = () => false
 
@@ -57,7 +58,21 @@ export default function WhatIfPage() {
   const selected = play?.players.find((p) => p.nfl_id === selectedId)
   const nEdits = Object.keys(edits).length
   const modelled = play?.players.filter((p) => p.side === 'D' && p.predicted).length ?? 0
-  const suggestion = useMemo(() => (play ? suggestCloser(play, 2) : null), [play])
+  // The play's index entry carries the precomputed Try-this preview (when the export has it).
+  const [entry, setEntry] = useState<PlayIndexEntry | null>(null)
+  useEffect(() => {
+    if (!play) return
+    let live = true
+    const id = `${play.meta.game_id}_${play.meta.play_id}`
+    loadIndex()
+      .then((idx) => live && setEntry(idx.find((e) => e.id === id) ?? null))
+      .catch(() => undefined)
+    return () => {
+      live = false
+    }
+  }, [play])
+  const preview = entry?.try_this && Number.isFinite(entry.try_this.dp_complete) ? entry.try_this : null
+  const suggestion = useMemo(() => (play ? suggestCloser(play, 2, preview?.nfl_id) : null), [play, preview])
   const suggestedName = play?.players.find((p) => p.nfl_id === suggestion?.nfl_id)
   const metrics = prediction?.metrics ?? deltasFromStats(prediction?.stats)
   // A new prediction shows the edited ghosts.
@@ -109,7 +124,12 @@ export default function WhatIfPage() {
             </p>
             {suggestion && (
               <button className="btn primary try-btn" onClick={tryThis} disabled={status === 'running'}>
-                Try this: move {suggestedName ? `${suggestedName.position} ${suggestedName.name}` : 'the nearest defender'} {suggestion.dist.toFixed(0)} yd toward the catch
+                <span>
+                  Try this: move {suggestedName ? `${suggestedName.position} ${suggestedName.name}` : 'the nearest defender'} {suggestion.dist.toFixed(0)} yd toward the catch
+                </span>
+                {preview && preview.nfl_id === suggestion.nfl_id && (
+                  <span className={`try-preview ${preview.dp_complete < 0 ? 'good' : 'bad'}`}>P(complete) {formatPts(preview.dp_complete)}</span>
+                )}
               </button>
             )}
             {prediction && (metrics.pComplete || metrics.epa) && (

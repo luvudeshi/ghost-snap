@@ -15,6 +15,13 @@ export interface WhatIfMetrics {
   epa?: Delta
 }
 
+/** "−9.5 pts" from a 0–1 probability change. */
+export function formatPts(dp: number, digits = 1): string {
+  const v = dp * 100
+  const sign = v > 0.05 ? '+' : v < -0.05 ? '−' : '±'
+  return `${sign}${Math.abs(v).toFixed(digits)} pts`
+}
+
 const num = (s: string): number => Number(s.replace(/[−–]/g, '-').replace(/[^0-9.+-]/g, ''))
 
 function parsePair(s: string | undefined, scale = 1): Delta | undefined {

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { PlayIndexEntry } from '../data/types'
 import { prettyEnum, resultLabel } from '../lib/format'
+import { formatPts } from '../lib/whatifDelta'
 
 /** Play list with a result filter (uses the optional index extras when present). */
 export function PlayPicker({
@@ -55,6 +56,11 @@ export function PlayPicker({
                   {p.pass_result && <span className="chip">{resultLabel(String(p.pass_result)).label}</span>}
                   {p.depth !== undefined && <span className="chip">{Math.round(p.depth)} yd air</span>}
                   {p.coverage && <span className="chip">{prettyEnum(p.coverage)}</span>}
+                  {p.try_this && Number.isFinite(p.try_this.dp_complete) && (
+                    <span className={`chip try ${p.try_this.dp_complete < 0 ? 'good' : ''}`} title="Try this: nearest modelled defender moved 2 yd toward the catch; change in P(complete)">
+                      +2 yd → {formatPts(p.try_this.dp_complete)}
+                    </span>
+                  )}
                 </span>
               </button>
             </li>

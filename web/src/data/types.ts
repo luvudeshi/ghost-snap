@@ -36,6 +36,18 @@ export interface PlayIndexEntry {
   coverage?: string
   /** nfl_ids of the defenders on the field (links the Ghost Leaderboard to Theater). */
   defender_ids?: number[]
+  /** Precomputed "Try this" edit: nearest modelled defender moved 2 yd toward the catch. */
+  try_this?: TryThis
+  /** The play the Story page features. */
+  story?: boolean
+}
+
+export interface TryThis {
+  nfl_id: number
+  /** Change in P(complete), 0–1 scale; negative helps the defense. */
+  dp_complete: number
+  /** Change in that defender's distance to the catch point at arrival (yards). */
+  d_arrival_yd?: number
 }
 
 /**

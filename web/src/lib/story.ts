@@ -109,16 +109,20 @@ export function pooledCoverage(conformal: Record<string, Record<string, number |
  * The counterfactual test made interactive: the modelled defender nearest the
  * catch point at the throw, moved `yards` toward it (never past it).
  */
-export function suggestCloser(play: PlayData, yards = 2): { nfl_id: number; from: XY; to: XY; dist: number } | null {
+export function suggestCloser(play: PlayData, yards = 2, preferId?: number): { nfl_id: number; from: XY; to: XY; dist: number } | null {
   const ball: XY = [play.meta.ball_land.x, play.meta.ball_land.y]
   let best: { nfl_id: number; from: XY; d: number } | null = null
-  for (const p of play.players) {
-    if (p.side !== 'D' || !p.predicted) continue
-    const at = positionAt(play, p.nfl_id, play.meta.throw_frame)
-    if (!at) continue
-    const d = dist(at, ball)
-    if (!best || d < best.d) best = { nfl_id: p.nfl_id, from: at, d }
-  }
+  // A precomputed choice (index `try_this.nfl_id`) wins when that defender is on the field.
+  const pref = preferId !== undefined ? positionAt(play, preferId, play.meta.throw_frame) : null
+  if (pref) best = { nfl_id: preferId!, from: pref, d: dist(pref, ball) }
+  else
+    for (const p of play.players) {
+      if (p.side !== 'D' || !p.predicted) continue
+      const at = positionAt(play, p.nfl_id, play.meta.throw_frame)
+      if (!at) continue
+      const d = dist(at, ball)
+      if (!best || d < best.d) best = { nfl_id: p.nfl_id, from: at, d }
+    }
   if (!best) return null
   const step = Math.min(yards, Math.max(best.d - 0.5, 0))
   const ux = best.d > 1e-6 ? (ball[0] - best.from[0]) / best.d : 0

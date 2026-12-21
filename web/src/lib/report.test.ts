@@ -166,6 +166,8 @@ describe('suggestCloser', () => {
     expect(s.to[1]).toBeCloseTo(20)
     const near = suggestCloser({ ...play, tracks: { ...play.tracks, '1': [[39, 20]] } } as unknown as PlayData)!
     expect(near.to[0]).toBeCloseTo(39.5) // stops short of the ball
+    expect(suggestCloser(play, 2, 2)!.nfl_id).toBe(2) // precomputed choice wins
+    expect(suggestCloser(play, 2, 99)!.nfl_id).toBe(1) // unknown id falls back
   })
 })
 
@@ -212,5 +214,15 @@ describe('autoQualityStep', () => {
     expect(run(1, 20, 'high', true)).toBe('none')
     expect(lowerQuality('high')).toBe('medium')
     expect(lowerQuality('medium')).toBe('low')
+  })
+})
+
+import { formatPts } from './whatifDelta'
+
+describe('formatPts', () => {
+  it('formats signed percentage points', () => {
+    expect(formatPts(-0.0946)).toBe('−9.5 pts')
+    expect(formatPts(0.031)).toBe('+3.1 pts')
+    expect(formatPts(0.0001)).toBe('±0.0 pts')
   })
 })

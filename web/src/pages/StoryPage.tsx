@@ -2,8 +2,9 @@ import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { loadIndex, loadPlay } from '../data/loadPlay'
 import { type KaggleReport, type Report, fmt, int, isNum, pct, useModelJson } from '../data/reports'
-import type { PlayData } from '../data/types'
+import type { PlayData, PlayIndexEntry } from '../data/types'
 import { latestSubmission } from '../lib/evidence'
+import { formatPts } from '../lib/whatifDelta'
 import { focusGap, pooledCoverage, storyScore, suggestCloser } from '../lib/story'
 import { PlayDiagram } from '../ui/PlayDiagram'
 
@@ -11,21 +12,27 @@ import { PlayDiagram } from '../ui/PlayDiagram'
 const CANDIDATES = 12
 
 /** Picks the featured play: an index entry flagged `story`, else the best of a few downfield passes. */
-function useFeaturedPlay(): { play: PlayData | null; error: string | null } {
+function useFeaturedPlay(): { play: PlayData | null; entry: PlayIndexEntry | null; error: string | null } {
   const [play, setPlay] = useState<PlayData | null>(null)
+  const [entry, setEntry] = useState<PlayIndexEntry | null>(null)
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
     let live = true
     loadIndex()
       .then(async (idx) => {
-        const flagged = idx.find((e) => (e as { story?: boolean }).story)
-        if (flagged) return loadPlay(flagged.id)
+        const flagged = idx.find((e) => e.story)
+        if (flagged) {
+          if (live) setEntry(flagged)
+          return loadPlay(flagged.id)
+        }
         const pool = idx.filter((e) => (e.pass_result === 'C' || e.pass_result === 'I') && (e.depth ?? 0) >= 8)
         const ids = (pool.length ? pool : idx).slice(0, CANDIDATES).map((e) => e.id)
         const plays = await Promise.all(ids.map((id) => loadPlay(id).catch(() => null)))
         const ok = plays.filter((p): p is PlayData => !!p)
         if (!ok.length) throw new Error('no plays could be loaded')
-        return ok.reduce((a, b) => (storyScore(b) > storyScore(a) ? b : a))
+        const best = ok.reduce((a, b) => (storyScore(b) > storyScore(a) ? b : a))
+        if (live) setEntry(idx.find((e) => e.id === `${best.meta.game_id}_${best.meta.play_id}`) ?? null)
+        return best
       })
       .then((p) => live && setPlay(p))
       .catch((e: Error) => live && setError(e.message))
@@ -33,7 +40,7 @@ function useFeaturedPlay(): { play: PlayData | null; error: string | null } {
       live = false
     }
   }, [])
-  return { play, error }
+  return { play, entry, error }
 }
 
 /** Fades children in once they scroll into view (CSS transition, no animation library). */
@@ -63,12 +70,13 @@ function Reveal({ children, className = '', delay = 0 }: { children: ReactNode; 
 }
 
 export default function StoryPage() {
-  const { play, error } = useFeaturedPlay()
+  const { play, entry, error } = useFeaturedPlay()
+  const preview = entry?.try_this && Number.isFinite(entry.try_this.dp_complete) ? entry.try_this : null
   const rep = useModelJson<Report>('report.json')
   const kag = useModelJson<KaggleReport>('kaggle.json')
 
   const focus = play ? focusGap(play) : undefined
-  const closer = play ? suggestCloser(play, 2) : null
+  const closer = play ? suggestCloser(play, 2, preview?.nfl_id) : null
   const closerName = closer && play?.players.find((p) => p.nfl_id === closer.nfl_id)
   const title = play ? `${play.meta.offense} vs ${play.meta.defense} · Week ${play.meta.week ?? '—'} · Q${play.meta.quarter} ${play.meta.game_clock}` : ''
 
@@ -187,6 +195,12 @@ export default function StoryPage() {
                 <p className="body">
                   Drag {closerName ? `${closerName.name} (${closerName.position})` : 'the nearest defender'} toward the catch point at the throw, and the model re-simulates every
                   modelled player in your browser: new paths, a new completion probability and new expected points.
+                  {preview && preview.nfl_id === closer.nfl_id && (
+                    <>
+                      {' '}
+                      On this play that one move changes P(complete) by <b>{formatPts(preview.dp_complete)}</b>.
+                    </>
+                  )}
                   {isNum(rep.data?.counterfactual?.closer?.share_p_complete_moved_expected_way) && (
                     <>
                       {' '}

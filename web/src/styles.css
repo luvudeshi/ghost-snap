@@ -640,6 +640,31 @@ a {
   text-align: left;
   justify-content: flex-start;
 }
+.try-btn {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.try-preview {
+  font-family: var(--font-cond);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.try-preview.good {
+  color: var(--good);
+}
+.try-preview.bad {
+  color: var(--bad);
+}
+.chip.try {
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+.chip.try.good {
+  color: var(--good);
+  border-color: rgba(88, 230, 164, 0.4);
+}
 .try-btn:disabled {
   opacity: 0.6;
   cursor: progress;
