@@ -5,6 +5,8 @@
 ### ▶ Live demo: **[ghost-snap-nine.vercel.app](https://ghost-snap-nine.vercel.app)**
 Runs entirely in your browser (no server): 3D replays of held-out 2023 plays and live what-if re-simulation. Best on a laptop/desktop with Chrome, Edge or Safari.
 
+![Moving a linebacker two yards in the What-If Lab and watching the play run again](docs/images/what-if.gif)
+
 Ghost Snap is a generative "what-if" engine for NFL pass plays. A scene transformer trained on 2023 Next Gen Stats tracking data predicts where the targeted receiver and every coverage defender go while the ball is in the air, then a flow-matching head samples many plausible, mutually consistent futures. In a cinematic 3D stadium you can:
 
 - **Replay** any held-out 2023 pass with each defender's **ghost** — the league-average path from the same throw-moment state — as a hologram next to the real player.
@@ -14,7 +16,7 @@ Ghost Snap is a generative "what-if" engine for NFL pass plays. A scene transfor
 
 Method details: [docs/method.md](docs/method.md).
 
-## Status (updated 2026-12-20)
+## Status (updated 2026-12-21)
 | Piece | State |
 |---|---|
 | Data pipeline (14,108 plays, weeks 1–18) + 20 Python tests | ✅ done |

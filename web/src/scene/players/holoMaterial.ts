@@ -34,8 +34,10 @@ varying vec3 vNormalW;
 varying vec3 vViewW;
 varying vec3 vPosW;
 void main() {
-  vec3 n = normalize(vNormalW);
-  float fres = pow(1.0 - abs(dot(n, normalize(vViewW))), 2.2);
+  // The clamps matter: rounding can push these just outside 0..1, pow() of a negative
+  // is NaN, and bloom smears a single NaN pixel into a black frame.
+  vec3 n = vNormalW / max(length(vNormalW), 1e-4);
+  float fres = pow(clamp(1.0 - abs(dot(n, normalize(vViewW))), 0.0, 1.0), 2.2);
   float scan = 0.6 + 0.4 * sin(vPosW.y * 55.0 - uTime * 7.0);
   float sweep = smoothstep(0.0, 0.08, fract(vPosW.y * 0.45 - uTime * 0.5)) * (1.0 - smoothstep(0.08, 0.14, fract(vPosW.y * 0.45 - uTime * 0.5)));
   float flicker = 0.93 + 0.07 * sin(uTime * 41.0) * sin(uTime * 17.3);

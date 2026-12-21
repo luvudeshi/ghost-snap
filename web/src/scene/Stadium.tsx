@@ -204,7 +204,7 @@ function RibbonBoard() {
           vec2 uv = vec2((1.0 - vUv.x) * 7.0 - uTime * 0.04, vUv.y);
           vec3 c = texture2D(uMap, uv).rgb;
           float px = step(0.18, fract(vUv.x * 2600.0)) * step(0.18, fract(vUv.y * 22.0));
-          c = pow(c, vec3(2.2)) * (0.55 + 0.45 * px) * 3.2;
+          c = pow(max(c, vec3(0.0)), vec3(2.2)) * (0.55 + 0.45 * px) * 3.2;
           gl_FragColor = vec4(c, 1.0);
         }`,
       side: THREE.DoubleSide,
@@ -277,7 +277,7 @@ float vnoise(vec3 p){
 void main() {
   float facing = abs(dot(normalize(vNormalW), normalize(vViewW)));
   float core = pow(facing, 2.2);
-  float fall = pow(1.0 - vAlong, 1.6) * smoothstep(0.0, 0.05, vAlong);
+  float fall = pow(clamp(1.0 - vAlong, 0.0, 1.0), 1.6) * smoothstep(0.0, 0.05, vAlong);
   float dust = 0.65 + 0.35 * vnoise(vPosW * 0.12 + vec3(0.0, -uTime * 0.6, uTime * 0.2));
   float a = core * fall * dust * uIntensity;
   gl_FragColor = vec4(uColor * a, a);

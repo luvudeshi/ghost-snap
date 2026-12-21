@@ -42,7 +42,7 @@ export function Ball({ play, getT }: { play: PlayData; getT: () => number }) {
     () =>
       new THREE.ShaderMaterial({
         vertexShader: `attribute float aFade; varying float vF; void main(){ vF = aFade; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-        fragmentShader: `varying float vF; void main(){ float a = pow(vF, 1.6); gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * 4.0, a * 0.9); }`,
+        fragmentShader: `varying float vF; void main(){ float a = pow(clamp(vF, 0.0, 1.0), 1.6); gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * 4.0, a * 0.9); }`,
         transparent: true,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
