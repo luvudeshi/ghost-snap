@@ -29,20 +29,30 @@ export interface CameraContext {
 /** Data (x, y, h) → three.js position [X, Y, Z]. */
 export const toThree = (x: number, y: number, h = 0): Vec3 => [x, h, y]
 
-/** Wider vertical FOV for narrow screens so the framing still holds horizontally. */
+/**
+ * Wider vertical FOV for narrow screens so the framing roughly holds horizontally.
+ * The widening is capped: on a phone held upright, matching the full width would
+ * fill the screen with stands, so the sides are cropped instead (the cameras
+ * follow the ball, so the action stays centred).
+ */
 const fitFov = (fov: number, aspect: number) => {
   const ref = 16 / 9
   if (aspect >= ref) return fov
   const half = (fov * Math.PI) / 360
-  return (2 * Math.atan(Math.tan(half) * (ref / Math.max(aspect, 0.4))) * 180) / Math.PI
+  return (2 * Math.atan(Math.tan(half) * Math.min(ref / Math.max(aspect, 0.4), 2.1)) * 180) / Math.PI
 }
+
+/** 0 on landscape screens, rising to 1 on an upright phone. */
+const portrait = (aspect: number) => clamp((1.2 - aspect) / 0.7, 0, 1)
 
 export function cameraPose(mode: CameraMode, ctx: CameraContext): Pose {
   const { ball, centroid, aspect } = ctx
   switch (mode) {
     case 'broadcast': {
       const fx = clamp(lerp(centroid.x, ball.x, 0.65), 15, 105)
-      return { pos: [fx - 3, 23, FIELD_WIDTH + 33], target: [fx, 0, CENTER_Y - 3], fov: fitFov(30, aspect) }
+      // Upright phones: a higher, closer camera so the field fills the tall frame.
+      const k = portrait(aspect)
+      return { pos: [fx - 3, 23 + 14 * k, FIELD_WIDTH + 33 - 12 * k], target: [fx, 0, CENTER_Y - 3 + 3 * k], fov: fitFov(30, aspect) }
     }
     case 'all22': {
       const cx = clamp(centroid.x, 28, 92)
