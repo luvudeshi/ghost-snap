@@ -51,25 +51,11 @@ function HeroDirector({ play, focusId, clock }: { play: PlayData; focusId: numbe
   const pos = useRef(new THREE.Vector3())
   const ready = useRef(false)
   const aim = useRef({ side: 0, lift: 0 })
+  const anc = useRef({ x: 0, y: 0, ready: false })
   const { throw_frame, fps, ball_land } = play.meta
   const start = Math.max(0, throw_frame - LEAD_IN)
   const end = play.num_frames - 1
 
-  // Center of the action from throw to catch, which the camera circles.
-  const stage = useMemo(() => {
-    let sx = ball_land.x * 2
-    let sy = ball_land.y * 2
-    let n = 2
-    for (const p of play.players) {
-      const s = sampleTrack(play.tracks[String(p.nfl_id)], throw_frame, fps)
-      if (s && p.predicted) {
-        sx += s.x
-        sy += s.y
-        n++
-      }
-    }
-    return { x: sx / n, y: sy / n }
-  }, [play, throw_frame, fps, ball_land])
 
   if (clock.t < start) clock.t = start
 
@@ -85,6 +71,16 @@ function HeroDirector({ play, focusId, clock }: { play: PlayData; focusId: numbe
     const span = Math.max(end - start, 1)
     const u = (t - start) / span + clock.hold / (HOLD_S * 6)
 
+    // The camera follows the featured defender (smoothed), so he, his ghost and
+    // the telestrator loop stay in frame from the snap to the catch.
+    const fs = focusId !== null ? sampleTrack(play.tracks[String(focusId)], t, fps) : null
+    const ax = fs ? fs.x : ball_land.x
+    const ay = fs ? fs.y : ball_land.y
+    if (!anc.current.ready || clock.t === start) anc.current = { x: ax, y: ay, ready: true }
+    const ka = damp(1.6, dt)
+    anc.current.x += (ax - anc.current.x) * ka
+    anc.current.y += (ay - anc.current.y) * ka
+    const stage = anc.current
     // Camera: low broadcast-style angle from behind the defense, orbiting slowly.
     const aspect = size.width / Math.max(size.height, 1)
     const wide = aspect > 1.0
@@ -118,9 +114,8 @@ function HeroDirector({ play, focusId, clock }: { play: PlayData; focusId: numbe
       camera.updateProjectionMatrix()
     }
     camera.updateMatrixWorld()
-    tmp.set(ball_land.x, 0.5, ball_land.y).project(camera)
+    tmp.set(stage.x, 0.9, stage.y).project(camera)
     const wantX = wide ? Math.min(0.36, 0.22 + (aspect - 1) * 0.3) : 0
-    if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__aim = { ...aim.current, x: tmp.x, y: tmp.y, wide }
     const wantY = wide ? -0.02 : 0.28
     const g = Math.min(1, dt * 1.5)
     aim.current.side = THREE.MathUtils.clamp(aim.current.side + (wantX - tmp.x) * dist * 0.35 * g, -30, 30)
