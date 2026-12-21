@@ -71,4 +71,7 @@ inference_server = kaggle_evaluation.nfl_inference_server.NFLInferenceServer(pre
 if os.getenv("KAGGLE_IS_COMPETITION_RERUN"):
     inference_server.serve()
 else:
-    inference_server.run_local_gateway(("/kaggle/input/nfl-big-data-bowl-2026-prediction/",))
+    # competition data mounts at /kaggle/input/<slug>/ or /kaggle/input/competitions/<slug>/
+    comp = [os.path.dirname(p) for p in glob.glob("/kaggle/input/**/nfl-big-data-bowl-2026-prediction/test.csv",
+                                                    recursive=True)]
+    inference_server.run_local_gateway((comp[0] + "/",))

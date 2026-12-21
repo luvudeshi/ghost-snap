@@ -18,12 +18,12 @@ Method details: [docs/method.md](docs/method.md).
 | Piece | State |
 |---|---|
 | Data pipeline (14,108 plays, weeks 1–18) + 20 Python tests | ✅ done |
-| GhostNet trajectory model | 🟡 training — validation RMSE **0.77 yd** (constant velocity: 1.81 yd); the live demo uses an earlier 0.80 checkpoint |
+| GhostNet trajectory model | 🟡 training — validation RMSE **0.72 yd** (constant velocity: 1.81 yd); the live demo uses an earlier 0.80 checkpoint |
 | Outcome model (P complete / INT / yards) | ✅ held-out Brier 0.122 (separation-only baseline: 0.182) |
 | Expected-points model (nflverse 2016–22) | ✅ done |
 | In-browser inference (ONNX Runtime Web worker) | ✅ live, ~1 s per re-simulation; TS ↔ Python parity tests (21) pass |
 | 3D app: Theater, What-If, Story, Ghosts, Evidence | 🟡 Theater + What-If live; drag-to-edit gizmo being fixed; other pages in progress |
-| Official Kaggle BDB 2026 late-submission score | 🟡 in progress |
+| Official Kaggle BDB 2026 late-submission score | ✅ first submission (early 0.80-val checkpoint): **private RMSE 0.723** ([notebook](https://www.kaggle.com/code/luvudeshi/ghostsnap-submit)); improved models to be resubmitted |
 | Closing Over Ghost leaderboard, conformal coverage, final test-week report | ⏳ next |
 
 ## Repository
