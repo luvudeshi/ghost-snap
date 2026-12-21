@@ -87,6 +87,16 @@ def main() -> None:
     mean, logvar, last = predict_mean(model, sub)
     S = predict_samples(model, sub, n=a.samples, steps=10)
     feats = features_np(sub, np.arange(len(idx)))
+    # "Try this": move the modelled defender nearest the catch point 2 yd toward it (same as the
+    # counterfactual test); used to order the play list and to pick the Story play.
+    from ghostsnap.eval.report import load_outcome, nearest_defender_edit
+    outcome = load_outcome().to(next(model.parameters()).device)
+    try_this = []
+    for j in range(len(idx)):
+        outs, i = nearest_defender_edit(model, outcome.cpu(), sub, j, feats, j)
+        try_this.append(None if outs is None else
+                        {"nfl_id": int(sub["nfl_ids"][j][i]), "dp_complete": round(outs["closer"][0] - outs["base"][0], 4),
+                         "d_arrival_yd": round(outs["closer"][1] - outs["base"][1], 2)})
 
     # full raw tracks (all pre-throw frames, not just the model window)
     raw_in = pl.concat([pl.read_parquet(PARQUET / "prediction" / f"input_2023_w{w:02d}.parquet") for w in TEST_WEEKS])
@@ -170,7 +180,14 @@ def main() -> None:
                       "description": info["play_description"], "pass_result": info["pass_result"],
                       "depth": round(float(sub["ball_land"][j][0] - sub["los_x"][j]), 1),
                       "coverage": info["team_coverage_type"],
-                      "defender_ids": [p["nfl_id"] for p in players if p["side"] == "D"]})
+                      "defender_ids": [p["nfl_id"] for p in players if p["side"] == "D"],
+                      **({"try_this": try_this[j]} if try_this[j] else {})})
+    # order: biggest "Try this" effect first; Story = biggest effect on a completed pass >= 10 yd downfield
+    index.sort(key=lambda e: (e.get("try_this") or {}).get("dp_complete", 0.0))
+    for e in index:
+        if e.get("pass_result") == "C" and (e.get("depth") or 0) >= 10 and e.get("try_this"):
+            e["story"] = True
+            break
     (OUT / "plays" / "index.json").write_text(json.dumps(index, indent=0))
 
     for f in ("encoder.onnx", "flow_step.onnx", "outcome.onnx"):

@@ -92,29 +92,23 @@ def arrival_from_pred(d, last_pos, disp, tm_any):
 
 
 @torch.no_grad()
-def counterfactual_checks(model, outcome, d, n_plays=600, delta=2.0):
-    """Move the defender nearest the catch point `delta` yards toward / away from it at the
-    throw. Expect: arrival separation shrinks/grows and completion prob falls/rises."""
+def nearest_defender_edit(model, outcome, d, b, F, j, delta=2.0):
+    """Move the modelled defender nearest the catch point `delta` yd toward (+) / away (-) from it
+    at the throw. Returns {variant: (p_complete, his arrival distance to the catch point)}, row i."""
     from ghostsnap.data.featurize import MODEL_KEYS
-    rng = np.random.default_rng(0)
-    idx = rng.choice(len(d["seq_in"]), min(n_plays, len(d["seq_in"])), replace=False)
     dev = next(model.parameters()).device
-    f = featurize(to_torch(d, idx, torch.device("cpu")))
-    F = {k: v.numpy() for k, v in f.items()}
-    res = {"closer": [], "farther": []}
-    for j, b in enumerate(idx):
-        defs = np.nonzero((F["cats"][j, :, 0] == 2) & F["pred_mask"][j] if "pred_mask" in F else
-                          (F["cats"][j, :, 0] == 2) & F["agent_mask"][j])[0]
-        if len(defs) == 0:
-            continue
-        bl = d["ball_land"][b]
-        dist = np.linalg.norm(F["last_pos"][j, defs] - bl, axis=-1)
-        i = int(defs[np.argmin(dist)])
-        u = (bl - F["last_pos"][j, i]) / max(np.linalg.norm(bl - F["last_pos"][j, i]), 1e-3)
-        one = {k: F[k][j] for k in ("hist", "static", "cats", "glob", "agent_mask", "last_vel", "last_pos")}
-        variants = {"base": one, "closer": apply_edit(one, i, *(u * delta)),
-                    "farther": apply_edit(one, i, *(-u * delta))}
-        outs = {}
+    defs = np.nonzero((F["cats"][j, :, 0] == 2) & d["pred_mask"][b] & F["agent_mask"][j])[0]
+    if len(defs) == 0:
+        return None, None
+    bl = d["ball_land"][b]
+    dist = np.linalg.norm(F["last_pos"][j, defs] - bl, axis=-1)
+    i = int(defs[np.argmin(dist)])
+    u = (bl - F["last_pos"][j, i]) / max(np.linalg.norm(bl - F["last_pos"][j, i]), 1e-3)
+    step = min(delta, float(dist.min()))  # never past the catch point
+    one = {k: F[k][j] for k in ("hist", "static", "cats", "glob", "agent_mask", "last_vel", "last_pos")}
+    variants = {"base": one, "closer": apply_edit(one, i, *(u * step)), "farther": apply_edit(one, i, *(-u * delta))}
+    outs = {}
+    with torch.no_grad():
         for name, v in variants.items():
             x = [torch.from_numpy(np.ascontiguousarray(v[k][None])).to(dev) for k in MODEL_KEYS]
             mean, _, _, _ = model(*x)
@@ -126,6 +120,21 @@ def counterfactual_checks(model, outcome, d, n_plays=600, delta=2.0):
                                      sub["los_x"], sub["nfo"])
             p = outcome(torch.from_numpy(feats))[0, 0].item()
             outs[name] = (p, float(np.linalg.norm(fin[0, i] - bl)))
+    return outs, i
+
+
+def counterfactual_checks(model, outcome, d, n_plays=600, delta=2.0):
+    """Move the modelled defender nearest the catch point `delta` yards toward / away from it at
+    the throw. Expect: his arrival separation shrinks/grows and completion prob falls/rises."""
+    rng = np.random.default_rng(0)
+    idx = rng.choice(len(d["seq_in"]), min(n_plays, len(d["seq_in"])), replace=False)
+    f = featurize(to_torch(d, idx, torch.device("cpu")))
+    F = {k: v.numpy() for k, v in f.items()}
+    res = {"closer": [], "farther": []}
+    for j, b in enumerate(idx):
+        outs, _ = nearest_defender_edit(model, outcome, d, b, F, j, delta)
+        if outs is None:
+            continue
         for name in ("closer", "farther"):
             res[name].append((outs[name][0] - outs["base"][0], outs[name][1] - outs["base"][1]))
     summ = {}
