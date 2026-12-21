@@ -18,13 +18,16 @@ Method details: [docs/method.md](docs/method.md).
 | Piece | State |
 |---|---|
 | Data pipeline (14,108 plays, weeks 1–18) + 20 Python tests | ✅ done |
-| GhostNet trajectory model | 🟡 training — validation RMSE **0.72 yd** (constant velocity: 1.81 yd); the live demo uses an earlier 0.80 checkpoint |
+| GhostNet trajectory model | ✅ held-out test weeks 17–18 (1,559 plays): **RMSE 0.597 yd** vs 1.645 constant velocity, 1.638 kinematic baseline; receiver 0.41, defenders 0.66. Live demo uses this model |
 | Outcome model (P complete / INT / yards) | ✅ held-out Brier 0.122 (separation-only baseline: 0.182) |
 | Expected-points model (nflverse 2016–22) | ✅ done |
 | In-browser inference (ONNX Runtime Web worker) | ✅ live, ~1 s per re-simulation; TS ↔ Python parity tests (21) pass |
 | 3D app: Theater, What-If, Story, Ghosts, Evidence | 🟡 Theater (4 cameras) + What-If (drag/rotate a defender → live re-simulation, Δ completion / Δ EPA) live; Ghosts + Evidence pages still placeholders |
 | Official Kaggle BDB 2026 late-submission score | ✅ first submission (early 0.80-val checkpoint): **private RMSE 0.723** ([notebook](https://www.kaggle.com/code/luvudeshi/ghostsnap-submit)); improved models to be resubmitted |
-| Closing Over Ghost leaderboard, conformal coverage, final test-week report | ⏳ next |
+| Calibrated uncertainty | ✅ adaptive split-conformal: 50/80/90% bands cover 50.0/80.3/90.1% on held-out weeks |
+| Physical plausibility of samples | ✅ smooth sample projection: sample speed p99 10.9 yd/s vs 10.0 real (raw flow: 28.9) |
+| Counterfactual sanity test | ✅ moving the nearest defender 2 yd closer at the throw lowers P(complete) in 78% of plays (mean −9.5 pts) |
+| Closing Over Ghost leaderboard | 🟡 out-of-fold models training (3 folds by week) |
 
 ## Repository
 ```
