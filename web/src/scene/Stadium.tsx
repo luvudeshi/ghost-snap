@@ -481,6 +481,18 @@ function NoReflect({ children }: { children: React.ReactNode }) {
   return <group ref={ref}>{children}</group>
 }
 
+/**
+ * drei's sparkle shader divides by the distance to the sprite centre. When a pixel
+ * lands exactly on it the result is infinite, and bloom turns that one pixel into a
+ * black frame. Bound the distance away from zero.
+ */
+function safeSparkles(points: THREE.Points | null) {
+  const m = points?.material as THREE.ShaderMaterial | undefined
+  if (!m) return
+  m.fragmentShader = m.fragmentShader.replace('0.05 / distanceToCenter', '0.05 / max(distanceToCenter, 0.02)')
+  m.needsUpdate = true
+}
+
 export function Stadium({ quality }: { quality: Quality }) {
   return (
     <group>
@@ -496,7 +508,7 @@ export function Stadium({ quality }: { quality: Quality }) {
       <RibbonBoard />
       <LightTowers quality={quality} />
       {quality === 'high' && (
-        <Sparkles count={260} scale={[130, 26, 70]} position={[60, 13, CENTER_Y]} size={1.6} speed={0.25} opacity={0.35} color="#cfe2ff" noise={1} />
+        <Sparkles ref={safeSparkles} count={260} scale={[130, 26, 70]} position={[60, 13, CENTER_Y]} size={1.6} speed={0.25} opacity={0.35} color="#cfe2ff" noise={1} />
       )}
     </group>
   )
