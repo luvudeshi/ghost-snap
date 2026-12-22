@@ -61,7 +61,8 @@ export function Proof() {
     <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: '#040a14' }}>
       <img src={poster} style={{ position: 'absolute', left: -100, top: -60, width: 2120, filter: 'blur(26px) brightness(.34) saturate(1.3)', transform: `scale(${1.1 + t * 0.006}) translateX(${-t * 5}px)` }} />
       <Shade css="repeating-linear-gradient(100deg, rgba(255,255,255,.035) 0 3px, transparent 3px 166px)" />
-      <Slam size={300} color={GOLD} style={{ left: 90, top: 200 }} out={c.six - 0.6} words={[[c.never - 1.9, 'Weeks'], [c.never - 1.75, '17 & 18']]} />
+      <Slam size={250} style={{ left: 90, top: 250, width: 1700 }} out={c.never - 3.05} words={[[0.75, 'Don’t'], [1.05, 'take'], [1.3, 'my'], [1.5, 'word'], [1.75, 'for it', GOLD]]} />
+      <Slam size={300} color={GOLD} style={{ left: 90, top: 200 }} out={c.six - 0.6} words={[[c.never - 2.65, 'Weeks'], [c.never - 2.4, '17 & 18']]} />
       <Slam size={150} style={{ left: 96, top: 500 }} out={c.six - 0.6} words={[[c.never, 'Games'], [c.never + 0.14, 'it'], [c.never + 0.24, 'had'], [c.never + 0.38, 'never', CYAN], [c.never + 0.55, 'seen', CYAN]]} />
       <div style={{ position: 'absolute', inset: 0, opacity: bars }}>
         <div style={{ position: 'absolute', left: 96, top: 110, fontFamily: DISPLAY, fontWeight: 850, fontSize: 110, textTransform: 'uppercase' }}>How far off it usually is</div>

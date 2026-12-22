@@ -10,15 +10,15 @@ takes, wfile, cfile, work = sys.argv[1:5]
 W, C = json.load(open(wfile)), json.load(open(cfile)); here = os.path.dirname(os.path.abspath(__file__)); SR = 48000
 # shot: (lead-in, [lines], gap between lines, tail)
 PLAN = [
-    ('open', 1.1, ['open1', 'open2', 'open3'], [.55, .5], .55), ('title', .35, ['title'], [], 1.9), ('ghost', .25, ['ghost1', 'ghost2', 'ghost3'], [.45, .5], .8),
-    ('theater', .3, ['theater'], [], .35), ('glow', .15, ['glow'], [], .8), ('whatif', .3, ['whatif1', 'whatif2', 'whatif3'], [.45, .75], .9), ('lab', .3, ['lab'], [], .8),
+    ('open', .8, ['open1', 'open2', 'open3'], [.5, .45], .45), ('title', .35, ['title'], [], 1.7), ('ghost', .25, ['ghost1', 'ghost2', 'ghost3'], [.4, .45], .7),
+    ('theater', .3, ['theater'], [], .35), ('glow', .15, ['glow'], [], .8), ('whatif', .3, ['whatif1', 'whatif2', 'whatif3'], [.4, .7], .7), ('lab', .3, ['lab'], [], .8),
     ('how', .35, ['how1', 'how2'], [.5], .8), ('board', .35, ['board'], [], .6), ('proof', .3, ['proof1', 'proof2', 'proof3'], [.45, .6], .8), ('limits', .25, ['limits'], [], .5),
-    ('close', .5, ['close1', 'close2'], [.6], 3.4)]
+    ('close', .5, ['close1', 'close2'], [.5], 3.0)]
 # cue: (line, spoken words that mark it, seconds to shift)
 CUE = {
     'open': {'corner': ('open1', 'corner', -.35), 'pick': ('open2', 'picks', 0), 'great': ('open2', 'great', 0), 'know': ('open3', 'how', 0)},
     'title': {'slam': ('title', 'ghost', -.05)},
-    'ghost': {'ten': ('ghost1', 'ten', 0), 'exact': ('ghost1', 'exactly', 0), 'ghost': ('ghost2', 'gives', .35), 'blue': ('ghost2', 'blue', .2), 'same': ('ghost2', 'exact', 0), 'two': ('ghost3', 'two', 0)},
+    'ghost': {'ten': ('ghost1', 'ten|10', 0), 'exact': ('ghost1', 'exactly', 0), 'ghost': ('ghost2', 'gives', .35), 'blue': ('ghost2', 'blue', .2), 'same': ('ghost2', 'exact', 0), 'two': ('ghost3', 'two', 0)},
     'theater': {'behind': ('theater', 'behind', -.2), 'helmet': ('theater', 'jump', 0)},
     'whatif': {'stop': ('whatif1', 'freeze', .1), 'lb': ('whatif2', 'linebacker', 0), 'move': ('whatif2', 'scoot|scoop|skoot', 0), 'again': ('whatif2', 'whole', 0), 'sixty': ('whatif3', '64|sixty', 0), 'twelve': ('whatif3', '12|twelve', .1)},
     'lab': {'try': ('lab', 'film', 0)},
@@ -52,7 +52,7 @@ total = t; buf = np.zeros(int((total + 1) * SR))
 for a, x in voice: i = int(a * SR); buf[i:i + len(x)] += x
 sf.write(f'{work}/voice.wav', buf[:int(total * SR)].astype('float32'), SR)
 slam, out = q('title', 'slam'), q('close', 'name')
-drops = [[0, q('open', 'pick') - .1, .5], [slam, S['ghost'], 3], [S['ghost'], S['theater'], 1], [S['theater'], q('whatif', 'stop'), 2], [q('whatif', 'lb') - .3, q('whatif', 'again'), .5],
+drops = [[0, q('open', 'pick') - .1, .5], [q('open', 'know') - .2, slam - .25, .5], [slam, S['ghost'], 3], [S['ghost'], S['theater'], 1], [S['theater'], q('whatif', 'stop'), 2], [q('whatif', 'stop') + .9, q('whatif', 'again'), .5],
          [q('whatif', 'again'), S['how'], 2], [S['how'], S['board'], 1], [S['board'], S['proof'], 2], [S['proof'], S['limits'], 1], [S['limits'], out, .5], [out, total, 3]]
 hits = [[0, 'crowd', q('open', 'know') + 1, q('open', 'pick')], [q('open', 'pick'), 'impact'], [q('open', 'know'), 'thud'], [slam, 'riser', min(2.0, slam - S['title'])], [slam, 'impact'], [slam, 'whoosh'],
         [q('ghost', 'ghost') + .05, 'whoosh'], [q('ghost', 'ghost') + .05, 'ping'], [q('ghost', 'two') + .9, 'thud'], [S['theater'], 'whoosh'], [q('theater', 'behind'), 'tick'], [q('theater', 'helmet'), 'tick'], [q('theater', 'helmet') + .6, 'whoosh'],

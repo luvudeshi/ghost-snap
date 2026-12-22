@@ -10,3 +10,4 @@ ml/artifacts/
 kaggle.json
 .env.local
 .vercel
+ghost-snap-demo*.mp4

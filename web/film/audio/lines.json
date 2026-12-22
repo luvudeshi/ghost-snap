@@ -6,7 +6,7 @@
  ["ghost1", "The NFL tracks where every player is ten times a second, so we know exactly what this guy did. We just never had anything to compare him to."],
  ["ghost2", "So Ghost Snap gives him a ghost. That blue version of him is what an average defender would've done, starting from the exact same spot."],
  ["ghost3", "And on this one, he got two yards closer to the ball than his ghost did. So yeah, it really was a great play."],
- ["theater", "There's over a hundred real plays in here, and you can watch them however you want. You can get right behind the quarterback, or even jump inside a defender's helmet and see it the way he saw it."],
+ ["theater", "There's over a hundred real plays in here. You can watch from right behind the quarterback, or even jump inside a defender's helmet and see it the way he saw it."],
  ["glow", "And that glow on the field is everywhere the model thinks he could've ended up."],
  ["whatif1", "But this next part is my favorite. You can freeze the play right as the ball comes out, and move a defender wherever you want."],
  ["whatif2", "So let's take this linebacker and scoot him over two yards. And now the whole thing plays out again."],
@@ -17,7 +17,7 @@
  ["board", "Once everybody has a ghost, you can see who keeps beating theirs. And if a guy's only had a few plays, his score gets pulled back toward average, so nobody ends up on top just because he got lucky."],
  ["proof1", "Now, you shouldn't just take my word for it. So I saved the last two weeks of the season, and tested it on games it had never seen."],
  ["proof2", "It was usually off by about six tenths of a yard. The best simple method I tried was off by more than a yard and a half."],
- ["proof3", "I tested the what-ifs too. When you move a defender closer to the ball, the odds of a catch go down about three quarters of the time, which is what you'd hope for."],
+ ["proof3", "I tested the what-ifs too. When you move a defender closer to the ball, the odds of a catch go down about three quarters of the time, which is what you'd hope."],
  ["limits", "And the stuff that didn't work is on there too, because if a coach is gonna use this, they should know what it can't tell them."],
  ["close1", "So next time you're yelling at the TV that the safety should've been there, go move him and find out."],
  ["close2", "It's called Ghost Snap. It's live right now, so go mess around with it."]

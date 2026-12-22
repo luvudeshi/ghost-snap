@@ -14,10 +14,11 @@ out = json.load(open(sys.argv[2])) if os.path.exists(sys.argv[2]) else {}
 for f in sorted(glob.glob(sys.argv[1] + '/*.wav')):
     k = os.path.basename(f)[:-4]
     if k in out: continue
-    seg, _ = m.transcribe(f, word_timestamps=True, beam_size=3, initial_prompt='Ghost Snap, NFL, cornerback, linebacker.')
+    x, sr = sf.read(f)
+    t16 = np.arange(int(len(x) * 16000 / sr)) * sr / 16000
+    seg, _ = m.transcribe(np.interp(t16, np.arange(len(x)), x).astype('float32'), word_timestamps=True, beam_size=3, initial_prompt='Ghost Snap, NFL, cornerback, linebacker.')
     ws = [(w.word.strip(), round(w.start, 3), round(w.end, 3)) for s in seg for w in s.words]
     a, b = norm(lines[k.split('.')[0]]), norm(' '.join(w[0] for w in ws))
-    x, sr = sf.read(f)
     fr = np.array([np.sqrt((x[i:i + sr // 50] ** 2).mean()) for i in range(0, len(x) - sr // 50, sr // 50)])
     loud = np.where(fr > .012)[0]
     gaps = [round(q[1] - p[2], 2) for p, q in zip(ws, ws[1:])]

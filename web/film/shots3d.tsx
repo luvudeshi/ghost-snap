@@ -262,7 +262,7 @@ export function WhatIfTitles({ lab }: { lab: LabData }) {
       {drag && a && b && t > c.move + 0.1 && (
         <svg style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 1 - ramp(t, c.again - 0.5, c.again - 0.1), filter: `drop-shadow(0 0 10px ${GOLD})` }}>
           <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={GOLD} strokeWidth={8} strokeLinecap="round" />
-          <text x={(a.x + b.x) / 2} y={(a.y + b.y) / 2 + 110} fill={GOLD} fontFamily={DISPLAY} fontWeight={850} fontSize={84} textAnchor="middle" opacity={ramp(t, c.move + 0.8, c.move + 1.3)}>
+          <text x={(a.x + b.x) / 2} y={Math.max(a.y, b.y) + 200} fill={INK} stroke="rgba(3,8,17,.85)" strokeWidth={14} paintOrder="stroke" fontFamily={DISPLAY} fontWeight={850} fontSize={110} textAnchor="middle" opacity={ramp(t, c.move + 0.8, c.move + 1.3)}>
             2 YARDS
           </text>
         </svg>
@@ -470,7 +470,7 @@ export function HowTitles() {
     <>
       <Shade css="linear-gradient(to top, rgba(3,8,17,.78), transparent 42%)" />
       <div style={{ opacity: ramp(t, c.eleven - 1.5, c.eleven - 1.1) * (1 - ramp(t, c.together - 0.5, c.together - 0.2)) }}>
-        <div style={{ position: 'absolute', left: 90, bottom: 150, fontFamily: DISPLAY, fontWeight: 850, fontSize: 300, lineHeight: 0.8, color: GOLD, textShadow: '0 8px 60px #000' }}>{n.toLocaleString('en-US')}</div>
+        <div style={{ position: 'absolute', left: 90, bottom: 190, fontFamily: DISPLAY, fontWeight: 850, fontSize: 300, lineHeight: 0.8, color: GOLD, textShadow: '0 8px 60px #000' }}>{n.toLocaleString('en-US')}</div>
         <div style={{ position: 'absolute', left: 98, bottom: 82, fontSize: 48, fontWeight: 700, textShadow: '0 3px 20px #000' }}>real passes to learn from</div>
       </div>
       <Slam size={170} style={{ left: 90, bottom: 80 }} out={c.ways - 0.5} words={[[c.together, 'Everyone', CYAN], [c.together + 0.25, 'at'], [c.together + 0.36, 'once']]} />
