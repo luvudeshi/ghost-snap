@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 const [out = 'thumb.png', scale = '2', query = ''] = process.argv.slice(2)
-const [W, H] = [1500, 1000]
+const [W, H] = (process.env.SIZE ?? '1500x1000').split('x').map(Number)
 const dir = mkdtempSync(join(tmpdir(), 'gs-thumb-'))
 const chrome = spawn(
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',

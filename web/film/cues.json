@@ -1,0 +1,80 @@
+{
+ "open": {
+  "dur": 18.5,
+  "corner": 6.2,
+  "pick": 8.6,
+  "great": 10.2,
+  "know": 12.0,
+  "any": 14.6
+ },
+ "title": {
+  "dur": 6.2,
+  "slam": 2.9
+ },
+ "ghost": {
+  "dur": 26.5,
+  "ten": 2.0,
+  "exact": 5.4,
+  "ghost": 10.2,
+  "blue": 12.6,
+  "same": 16.6,
+  "two": 19.8,
+  "yeah": 23.2
+ },
+ "theater": {
+  "dur": 12,
+  "behind": 5.2,
+  "helmet": 7.6,
+  "glow": 12.4
+ },
+ "whatif": {
+  "dur": 25,
+  "stop": 2.4,
+  "lb": 7.2,
+  "move": 9.4,
+  "again": 12.4,
+  "sixty": 16.0,
+  "twelve": 19.6,
+  "two": 21.6
+ },
+ "lab": {
+  "dur": 9,
+  "try": 3.6
+ },
+ "how": {
+  "dur": 25,
+  "eleven": 2.2,
+  "together": 5.2,
+  "ways": 13.6,
+  "odds": 17.6,
+  "browser": 21.0
+ },
+ "board": {
+  "dur": 15,
+  "beat": 2.0,
+  "board": 4.6,
+  "few": 7.6,
+  "avg": 10.4
+ },
+ "proof": {
+  "dur": 26,
+  "never": 5.0,
+  "six": 9.0,
+  "best": 12.4,
+  "whatifs": 16.0,
+  "three": 21.0
+ },
+ "limits": {
+  "dur": 8.5,
+  "turn": 2.6
+ },
+ "close": {
+  "dur": 14,
+  "move": 3.6,
+  "name": 6.4,
+  "live": 8.4
+ },
+ "glow": {
+  "dur": 6
+ }
+}
